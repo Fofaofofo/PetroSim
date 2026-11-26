@@ -1,0 +1,2647 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ISPTEC Digital Twin 3D — Plataforma Integrada EOR &amp; Energia Sustentável</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Three.js & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    :root {
+      --isptec-gold: #F5B800;
+      --isptec-gold-dark: #D9A100;
+      --isptec-gold-light: #FFF8E1;
+      --isptec-dark: #1E242B;
+      --isptec-gray: #F4F6F9;
+      --isptec-border: #E2E8F0;
+    }
+
+    * { box-sizing: border-box; user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background-color: #1E242B;
+      color: #1E242B;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+
+    /* Institutional White & Gold ISPTEC SCADA Panels */
+    .scada-panel {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 10px 28px rgba(30, 36, 43, 0.14);
+    }
+
+    .scada-header-accent {
+      border-bottom: 3px solid #F5B800;
+    }
+
+    /* Custom Range Sliders in ISPTEC Gold */
+    input[type="range"].isptec-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].isptec-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #F5B800;
+      border: 2px solid #1E242B;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].isptec-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Floating 3D HTML Labels */
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+    .diorama-label {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: #FFFFFF;
+      color: #1E242B;
+      border: 1.5px solid #1E242B;
+      border-bottom: 3px solid #F5B800;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: center;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(30, 36, 43, 0.22);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s, border-color 0.2s;
+    }
+    .diorama-label:hover {
+      transform: translate(-50%, -106%) scale(1.05);
+      background: #FFF8E1;
+      border-color: #D9A100;
+      z-index: 20;
+    }
+    .diorama-label::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px 5px 0;
+      border-style: solid;
+      border-color: #1E242B transparent transparent transparent;
+    }
+
+    /* Clean Slim Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #F4F6F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    @keyframes pulse-status {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .status-dot-pulse { animation: pulse-status 1.8s infinite ease-in-out; }
+      header.fixed{top:calc(env(safe-area-inset-top,0px) + .625rem)!important}
+  </style>
+</head>
+<body class="text-[#1E242B]">
+
+  <!-- 3D WebGL Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- Optional Projected 3D Labels Layer -->
+  <div id="labels-layer"></div>
+
+  <!-- TOP INSTITUTIONAL HEADER BAR (WHITE + ISPTEC GOLD) -->
+  <header class="fixed top-2.5 left-3 right-3 z-20 scada-panel scada-header-accent rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <!-- ISPTEC Institutional Logo & Title -->
+    <div class="flex items-center gap-3.5">
+      <!-- Custom Institutional Vector Emblem ISPTEC -->
+      <div class="w-11 h-11 rounded-lg bg-[#1E242B] flex items-center justify-center shadow-sm border border-[#F5B800] shrink-0">
+        <svg class="w-8 h-8" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Outer Technical Hex/Gear Ring -->
+          <path d="M20 3L34.72 11.5V28.5L20 37L5.28 28.5V11.5L20 3Z" stroke="#F5B800" stroke-width="2.4" fill="none"/>
+          <!-- Inner Precision Gear & Torch/Tower Pillars -->
+          <circle cx="20" cy="20" r="8.5" stroke="#FFFFFF" stroke-width="1.8" stroke-dasharray="3 2"/>
+          <path d="M20 9V14M20 26V31M9 20H14M26 20H31" stroke="#F5B800" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Central Core -->
+          <polygon points="20,14.5 24.8,20 20,25.5 15.2,20" fill="#F5B800"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-base sm:text-lg font-extrabold tracking-tight text-[#1E242B]">ISPTEC</span>
+          <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-[#FFF8E1] text-[#1E242B] border border-[#F5B800]">
+            SCADA DIGITAL TWIN
+          </span>
+        </div>
+        <p class="text-[11px] text-slate-600 font-medium leading-tight">
+          Instituto Superior Politécnico de Tecnologias e Ciências • Simulador Digital Twin EOR &amp; Energia Integrada
+        </p>
+      </div>
+    </div>
+
+    <!-- System Status Pill & Quick Camera Navigation -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#F4F6F9] border border-slate-200 text-xs font-semibold text-[#1E242B]">
+        <span class="w-2 h-2 rounded-full bg-[#F5B800] status-dot-pulse"></span>
+        <span>TELEMETRIA INDUSTRIAL ATIVA</span>
+      </div>
+
+      <nav class="flex items-center gap-1 bg-[#F4F6F9] p-1 rounded-lg border border-slate-200 overflow-x-auto max-w-full">
+        <button onclick="setCameraView('overview')" class="cam-btn active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-bold bg-[#F5B800] text-[#1E242B] shadow-sm transition whitespace-nowrap" data-view="overview">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Vista Panorâmica
+        </button>
+        <button onclick="setCameraView('reservoir')" class="cam-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-white transition whitespace-nowrap" data-view="reservoir">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12h20M2 6h20M2 18h20"/></svg>
+          Corte Geológico
+        </button>
+        <button onclick="setCameraView('thermal')" class="cam-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-white transition whitespace-nowrap" data-view="thermal">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Geração de Vapor
+        </button>
+        <button onclick="setCameraView('producer')" class="cam-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-white transition whitespace-nowrap" data-view="producer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          Poço Produtor &amp; Tocha
+        </button>
+        <button onclick="setCameraView('geothermal')" class="cam-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold text-slate-700 hover:bg-white transition whitespace-nowrap" data-view="geothermal">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Geotérmica &amp; Minerais
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- LEFT SIDEBAR: OPERATIONAL CONTROLS & ENVIRONMENT -->
+  <aside id="control-panel" class="fixed top-20 left-3 z-20 w-80 scada-panel rounded-xl transition-all duration-300 overflow-hidden">
+    <div class="flex items-center justify-between px-4 py-2.5 bg-[#1E242B] text-white">
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-[#F5B800]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+        </svg>
+        <h2 class="text-xs font-bold uppercase tracking-wider">Controlo Operacional &amp; Ambiente</h2>
+      </div>
+      <button id="toggle-panel-btn" onclick="toggleControlPanel()" class="text-[11px] font-semibold text-[#1E242B] bg-[#F5B800] hover:bg-[#D9A100] px-2 py-0.5 rounded transition">
+        Minimizar
+      </button>
+    </div>
+
+    <div id="control-panel-body" class="p-3.5 space-y-3.5 max-h-[calc(100vh-145px)] overflow-y-auto">
+      <!-- SECTION 1: ATMOSPHERIC CONDITIONS & SOLAR LIGHTING -->
+      <div class="bg-[#F4F6F9] p-3 rounded-lg border border-slate-200 space-y-2.5">
+        <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#1E242B]">
+          <svg class="w-3.5 h-3.5 text-[#D9A100]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          Condições Atmosféricas &amp; Iluminação
+        </div>
+
+        <!-- Weather Selector -->
+        <div>
+          <div class="text-[11px] font-semibold text-slate-600 mb-1">Condição Meteorológica</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="setWeatherPreset('clear')" class="weather-btn flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md text-[11px] font-bold bg-[#F5B800] text-[#1E242B] border border-[#1E242B]" data-weather="clear">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              Céu Limpo
+            </button>
+            <button onclick="setWeatherPreset('cloudy')" class="weather-btn flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md text-[11px] font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50" data-weather="cloudy">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+              Nublado
+            </button>
+            <button onclick="setWeatherPreset('rain')" class="weather-btn flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md text-[11px] font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50" data-weather="rain">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6M8 14v6M12 16v6"/></svg>
+              Chuva Moderada
+            </button>
+            <button onclick="setWeatherPreset('storm')" class="weather-btn flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md text-[11px] font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50" data-weather="storm">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973"/><path d="m13 12-3 5h4l-3 5"/></svg>
+              Tempestade
+            </button>
+          </div>
+        </div>
+
+        <!-- Time of Day Selector -->
+        <div>
+          <div class="text-[11px] font-semibold text-slate-600 mb-1">Período Solar</div>
+          <div class="grid grid-cols-3 gap-1">
+            <button onclick="setSkyPreset('day')" class="sky-btn py-1 rounded text-[11px] font-bold bg-[#F5B800] text-[#1E242B] border border-[#1E242B]" data-sky="day">Dia</button>
+            <button onclick="setSkyPreset('sunset')" class="sky-btn py-1 rounded text-[11px] font-semibold bg-white text-slate-700 border border-slate-300" data-sky="sunset">Entardecer</button>
+            <button onclick="setSkyPreset('night')" class="sky-btn py-1 rounded text-[11px] font-semibold bg-white text-slate-700 border border-slate-300" data-sky="night">Noite</button>
+          </div>
+        </div>
+
+        <!-- Solar Elevation Slider -->
+        <div class="pt-0.5">
+          <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+            <span>Elevação Solar</span>
+            <span id="sun-angle-readout" class="font-mono-tech text-[#1E242B]">68°</span>
+          </div>
+          <input type="range" id="slider-sun" min="0.06" max="1.0" step="0.02" value="0.78" oninput="updateSunElevation(this.value)" class="isptec-slider w-full">
+        </div>
+      </div>
+
+      <!-- SECTION 2: PLATFORM SYSTEMS & ACTUATORS -->
+      <div class="bg-[#F4F6F9] p-3 rounded-lg border border-slate-200 space-y-2.5">
+        <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#1E242B]">
+          <svg class="w-3.5 h-3.5 text-[#D9A100]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          Sistemas da Plataforma &amp; Atuadores
+        </div>
+
+        <!-- Flare Actuator + Flow Slider -->
+        <div class="bg-white p-2.5 rounded-md border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-[#D9A100]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+              <div>
+                <div class="text-xs font-bold text-[#1E242B]">Tocha / Flare de Alívio</div>
+                <div class="text-[10px] text-slate-500">Queima controlada e radiação térmica</div>
+              </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="chk-flare" checked onchange="updateSystemState()" class="sr-only peer">
+              <div class="w-10 h-5 bg-slate-300 rounded-full peer peer-checked:bg-[#F5B800] after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-[#1E242B] after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-semibold text-slate-500 whitespace-nowrap">Vazão Gás:</span>
+            <input type="range" id="slider-flare" min="0.4" max="1.8" step="0.1" value="1.15" oninput="updateSystemState()" class="isptec-slider w-full">
+          </div>
+        </div>
+
+        <!-- Steam Boilers Actuator -->
+        <div class="bg-white p-2.5 rounded-md border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-[#1E242B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>
+              <div>
+                <div class="text-xs font-bold text-[#1E242B]">Caldeiras de Vapor (EOR)</div>
+                <div class="text-[10px] text-slate-500">Injeção térmica e condensadores</div>
+              </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="chk-steam" checked onchange="updateSystemState()" class="sr-only peer">
+              <div class="w-10 h-5 bg-slate-300 rounded-full peer peer-checked:bg-[#F5B800] after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-[#1E242B] after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-semibold text-slate-500 whitespace-nowrap">Pressão Vapor:</span>
+            <input type="range" id="slider-steam" min="0.4" max="1.6" step="0.1" value="1.0" oninput="updateSystemState()" class="isptec-slider w-full">
+          </div>
+        </div>
+
+        <!-- Wells & Subsurface Flow -->
+        <div class="bg-white p-2.5 rounded-md border border-slate-200 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-[#1E242B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M5 12h14M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>
+            <div>
+              <div class="text-xs font-bold text-[#1E242B]">Bombas dos Poços (I-01 / P-01)</div>
+              <div class="text-[10px] text-slate-500">Bombeio mecânico e fluxo no reservatório</div>
+            </div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="chk-wells" checked onchange="updateSystemState()" class="sr-only peer">
+            <div class="w-10 h-5 bg-slate-300 rounded-full peer peer-checked:bg-[#F5B800] after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-[#1E242B] after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+
+        <!-- Industrial Safety Lighting & Beacons -->
+        <div class="bg-white p-2.5 rounded-md border border-slate-200 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-[#D9A100]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+            <div>
+              <div class="text-xs font-bold text-[#1E242B]">Iluminação &amp; Balizas Industriais</div>
+              <div class="text-[10px] text-slate-500">Refletores de passadiços e sinalizadores</div>
+            </div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="chk-lights" checked onchange="updateSystemState()" class="sr-only peer">
+            <div class="w-10 h-5 bg-slate-300 rounded-full peer peer-checked:bg-[#F5B800] after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-[#1E242B] after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+
+        <!-- Fleet Traffic & Field Engineers -->
+        <div class="bg-white p-2.5 rounded-md border border-slate-200 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-[#1E242B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <div>
+              <div class="text-xs font-bold text-[#1E242B]">Tráfego &amp; Operadores em Campo</div>
+              <div class="text-[10px] text-slate-500">Camiões-tanque e engenheiros ISPTEC</div>
+            </div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="chk-operations" checked onchange="updateSystemState()" class="sr-only peer">
+            <div class="w-10 h-5 bg-slate-300 rounded-full peer peer-checked:bg-[#F5B800] after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-[#1E242B] after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+
+        <!-- HUD Labels & Auto Orbit -->
+        <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+          <label class="bg-white p-2 rounded-md border border-slate-200 flex items-center justify-between cursor-pointer">
+            <span class="text-[11px] font-bold text-[#1E242B]">Rótulos HUD</span>
+            <input type="checkbox" id="chk-labels" onchange="updateSystemState()" class="accent-[#F5B800] w-4 h-4">
+          </label>
+          <label class="bg-white p-2 rounded-md border border-slate-200 flex items-center justify-between cursor-pointer">
+            <span class="text-[11px] font-bold text-[#1E242B]">Órbita 360°</span>
+            <input type="checkbox" id="chk-autorotate" onchange="updateSystemState()" class="accent-[#F5B800] w-4 h-4">
+          </label>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT SIDEBAR: REAL-TIME SCADA TELEMETRY, TREND CHART & UNIT INSPECTOR -->
+  <aside class="hidden md:flex flex-col gap-2.5 fixed top-20 right-3 z-20 w-80 max-h-[calc(100vh-120px)] overflow-y-auto pointer-events-auto">
+    <!-- KPIs Card -->
+    <div class="scada-panel rounded-xl overflow-hidden">
+      <div class="flex items-center justify-between px-3.5 py-2 bg-[#1E242B] text-white">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-[#F5B800]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <h3 class="text-xs font-bold uppercase tracking-wider">Telemetria em Tempo Real</h3>
+        </div>
+        <span class="px-1.5 py-0.5 text-[10px] font-mono-tech font-bold bg-[#F5B800] text-[#1E242B] rounded">LIVE</span>
+      </div>
+
+      <div class="p-3 space-y-2.5">
+        <div class="grid grid-cols-2 gap-2 font-mono-tech">
+          <div class="bg-[#F4F6F9] p-2 rounded-lg border-l-4 border-l-[#1E242B] border border-slate-200">
+            <div class="text-[10px] font-sans font-semibold text-slate-500">Pressão Reservatório</div>
+            <div id="tel-pressure" class="text-sm font-bold text-[#1E242B]">152.2 bar</div>
+          </div>
+          <div class="bg-[#F4F6F9] p-2 rounded-lg border-l-4 border-l-[#F5B800] border border-slate-200">
+            <div class="text-[10px] font-sans font-semibold text-slate-500">Temp. Combustão</div>
+            <div id="tel-temp" class="text-sm font-bold text-[#1E242B]">342.4 °C</div>
+          </div>
+          <div class="bg-[#F4F6F9] p-2 rounded-lg border-l-4 border-l-[#F5B800] border border-slate-200">
+            <div class="text-[10px] font-sans font-semibold text-slate-500">Produção de Óleo</div>
+            <div id="tel-oil" class="text-sm font-bold text-[#1E242B]">1200 bpd</div>
+          </div>
+          <div class="bg-[#F4F6F9] p-2 rounded-lg border-l-4 border-l-sky-600 border border-slate-200">
+            <div class="text-[10px] font-sans font-semibold text-slate-500">Água Produzida</div>
+            <div id="tel-water" class="text-sm font-bold text-[#1E242B]">180 bpd</div>
+          </div>
+          <div class="bg-[#F4F6F9] p-2 rounded-lg border-l-4 border-l-emerald-600 border border-slate-200">
+            <div class="text-[10px] font-sans font-semibold text-slate-500">Potência Geotérmica</div>
+            <div id="tel-geo" class="text-sm font-bold text-[#1E242B]">4.82 MW</div>
+          </div>
+          <div class="bg-[#F4F6F9] p-2 rounded-lg border-l-4 border-l-amber-600 border border-slate-200">
+            <div class="text-[10px] font-sans font-semibold text-slate-500">Minerais Críticos</div>
+            <div id="tel-minerals" class="text-sm font-bold text-[#1E242B]">42.6 kg/h</div>
+          </div>
+        </div>
+
+        <!-- Real-time 2D Trend Chart (Oil Production & Reservoir Pressure) -->
+        <div class="bg-white p-2 rounded-lg border border-slate-200">
+          <div class="flex items-center justify-between text-[10px] font-bold text-slate-600 mb-1">
+            <span>Curva de Operação (Óleo vs. Pressão)</span>
+            <div class="flex items-center gap-2">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#F5B800]"></span>Óleo</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#1E242B]"></span>Pressão</span>
+            </div>
+          </div>
+          <canvas id="telemetry-chart" width="276" height="72" class="w-full h-[72px] block rounded bg-[#F4F6F9]"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Unit Inspector Card -->
+    <div class="scada-panel rounded-xl p-3">
+      <div class="flex items-center justify-between mb-1.5">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Inspetor Técnico de Unidade</span>
+        <select id="unit-quick-select" onchange="openInspector(this.value)" class="text-[11px] font-semibold bg-[#F4F6F9] border border-slate-300 rounded px-1.5 py-0.5 text-[#1E242B] outline-none">
+          <option value="reservoir">Reservatório Maduro</option>
+          <option value="thermal">Geração de Vapor</option>
+          <option value="injector">Poço Injetor (I-01)</option>
+          <option value="separation">Unidade de Separação</option>
+          <option value="producer">Poço Produtor (P-01)</option>
+          <option value="flare">Tocha (Flare)</option>
+          <option value="geothermal">Energia Geotérmica</option>
+          <option value="minerals">Minerais Críticos</option>
+        </select>
+      </div>
+      <div class="bg-[#FFF8E1] border border-[#F5B800] rounded-lg p-2.5">
+        <div class="flex items-center justify-between">
+          <h4 id="inspector-title" class="text-xs font-extrabold text-[#1E242B]">Reservatório Maduro (Combustão In Situ)</h4>
+          <span class="px-1.5 py-0.5 text-[9px] font-bold bg-[#1E242B] text-[#F5B800] rounded">NOMINAL</span>
+        </div>
+        <p id="inspector-desc" class="text-[11px] text-slate-700 mt-1 leading-snug">
+          Corte geológico estratificado exibindo a zona azul de injeção de ar/água (I-01), a frente térmica amarela e a zona laranja de combustão in situ acoplada ao poço produtor (P-01).
+        </p>
+        <div id="inspector-metrics" class="mt-2 pt-1.5 border-t border-[#F5B800]/50 flex flex-wrap gap-1.5 text-[10px] font-mono-tech font-bold text-[#1E242B]">
+          <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200">Profundidade: 1.450 m</span>
+          <span class="px-1.5 py-0.5 rounded bg-white border border-slate-200">Fator Recup.: 64%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subsurface Geological Legend -->
+    <div class="scada-panel rounded-xl p-3">
+      <h3 class="text-[11px] font-extrabold text-[#1E242B] uppercase tracking-wider mb-2 border-b border-slate-200 pb-1">
+        Legenda Geológica — Reservatório
+      </h3>
+      <ul class="space-y-1.5 text-[11px] font-medium text-slate-700">
+        <li class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-4 rounded bg-[#0369a1] text-white">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </span>
+          <span>Injeção de Ar / Água (Poço I-01)</span>
+        </li>
+        <li class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-4 rounded bg-[#c2410c] text-white">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </span>
+          <span>Zona de Combustão In Situ</span>
+        </li>
+        <li class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-4 rounded bg-[#F5B800] text-[#1E242B]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </span>
+          <span>Fluxo de Petróleo Mobilizado (P-01)</span>
+        </li>
+        <li class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-4 rounded bg-sky-500 text-white">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </span>
+          <span>Água Produzida &amp; Reinjeção</span>
+        </li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- BOTTOM INSTITUTIONAL FOOTER STRIP (WHITE + ISPTEC GOLD) -->
+  <footer class="fixed bottom-2 left-3 right-3 z-20 scada-panel rounded-xl px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold">
+    <div class="flex flex-wrap items-center gap-4">
+      <span class="flex items-center gap-1.5 text-[#1E242B]">
+        <svg class="w-3.5 h-3.5 text-[#1E242B]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        Petróleo Recuperado
+      </span>
+      <span class="flex items-center gap-1.5 text-[#1E242B]">
+        <svg class="w-3.5 h-3.5 text-[#D9A100]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Energia Limpa
+      </span>
+      <span class="flex items-center gap-1.5 text-[#1E242B]">
+        <svg class="w-3.5 h-3.5 text-[#D9A100]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        Minerais Críticos
+      </span>
+      <span class="flex items-center gap-1.5 text-[#1E242B]">
+        <svg class="w-3.5 h-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22v-7"/><path d="M9 15c-3 0-5-2-5-5 3 0 5 2 5 5Z"/><path d="M15 15c3 0 5-2 5-5-3 0-5 2-5 5Z"/><path d="M12 15c0-4 2-7 5-8-1 3-3 5-5 8Z"/></svg>
+        Desenvolvimento Local
+      </span>
+    </div>
+    <div class="flex items-center gap-2 text-[#1E242B] font-bold">
+      <span class="px-2 py-0.5 rounded bg-[#FFF8E1] border border-[#F5B800] text-[10px]">ISPTEC • ANGOLA</span>
+      <span>Um futuro sustentável para Angola</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. GLOBAL SYSTEM STATE & TECHNICAL UNIT SPECIFICATIONS
+    // =========================================================================
+    const state = {
+      weatherMode: 'clear', // 'clear' | 'cloudy' | 'rain' | 'storm'
+      skyMode: 'day',       // 'day' | 'sunset' | 'night'
+      sunElevation: 0.78,
+      flareOn: true,
+      flareIntensity: 1.15,
+      steamOn: true,
+      steamDensity: 1.0,
+      wellsOn: true,
+      lightsOn: true,
+      operationsOn: true,
+      labelsOn: false,
+      autoRotate: false,
+      time: 0
+    };
+
+    const UNIT_INFO = {
+      reservoir: {
+        title: "Reservatório Maduro (Combustão In Situ)",
+        desc: "Corte geológico estratificado exibindo a zona azul de injeção de ar/água (I-01), a frente térmica amarela e a zona laranja de combustão in situ acoplada ao poço produtor (P-01).",
+        metrics: ["Profundidade: 1.450 m", "Fator Recup.: 64%", "Permeabilidade: 420 mD"]
+      },
+      thermal: {
+        title: "Unidade de Geração de Vapor (Recuperação Térmica)",
+        desc: "Caldeira industrial de dois níveis com guarda-corpos amarelos, válvulas de controlo e tanque horizontal prateado que injeta vapor superaquecido para redução da viscosidade do óleo pesado.",
+        metrics: ["Pressão Vapor: 85 bar", "Temp. Saída: 310 °C", "Eficiência Térmica: 92%"]
+      },
+      injector: {
+        title: "Poço Injetor (I-01)",
+        desc: "Árvore de Natal azul equipada com válvulas de bloqueio, manómetros e flanges acoplada ao poço vertical que injeta ar comprimido e água na câmara azul do reservatório.",
+        metrics: ["Caudal Ar: 45.000 m³/d", "Pressão Injeção: 165 bar", "Integridade: 100%"]
+      },
+      separation: {
+        title: "Unidade de Separação Trifásica",
+        desc: "Plataforma elevada com vaso separador trifásico horizontal, colunas verticais de fracionamento e casa de instrumentação para separação de petróleo, gás associado e água produzida.",
+        metrics: ["Separação: Óleo/Gás/Água", "Pureza Óleo: 99.4%", "Recirculação: Ativa"]
+      },
+      producer: {
+        title: "Poço Produtor (P-01)",
+        desc: "Unidade de bombeio mecânico ('cavalo-de-pau') operando em ciclo contínuo para elevação artificial do petróleo mobilizado pela frente de combustão in situ.",
+        metrics: ["Produção Óleo: 1.200 bpd", "Água Prod.: 180 bpd", "Cadência: 14 spm"]
+      },
+      flare: {
+        title: "Tocha (Flare) de Segurança",
+        desc: "Torre treliçada vermelha e branca de 42 metros com escada de acesso e linha de alívio para queima controlada e segura dos gases excedentes da unidade de separação.",
+        metrics: ["Altura Torre: 42 m", "Temp. Chama: 950 °C", "Piloto: Ativo"]
+      },
+      geothermal: {
+        title: "Unidade de Aproveitamento de Energia Geotérmica",
+        desc: "Três trocadores/silos cilíndricos verticais em ciclo binário que convertem o gradiente geotérmico profundo e o calor residual da combustão in situ em energia elétrica limpa.",
+        metrics: ["Potência Líquida: 4.82 MW", "Ciclo: Binário ORC", "Emissões CO₂: 0 g/kWh"]
+      },
+      minerals: {
+        title: "Unidade de Recuperação de Minerais Críticos",
+        desc: "Planta hidrometalúrgica com duas torres de arrefecimento hiperbólicas brancas que extrai lítio, vanádio e elementos de terras raras a partir das salmouras geotérmicas.",
+        metrics: ["Lítio (Li₂CO₃): 99.5%", "Taxa Extração: 42.6 kg/h", "Torres: 2 Ativas"]
+      }
+    };
+
+    // =========================================================================
+    // 2. PROCEDURAL HIGH-RES TEXTURES (ASPHALT, EARTH STRATA, FRONT RESERVOIR)
+    // =========================================================================
+    function createAsphaltTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#1E242B';
+      ctx.fillRect(0, 0, 512, 128);
+
+      for (let i = 0; i < 4500; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 128;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.28)';
+        ctx.fillRect(x, y, 2, 2);
+      }
+
+      // ISPTEC Gold dashed centerline markings
+      ctx.fillStyle = '#F5B800';
+      for (let x = 16; x < 512; x += 64) {
+        ctx.fillRect(x, 60, 34, 8);
+      }
+
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.fillRect(0, 4, 512, 3);
+      ctx.fillRect(0, 121, 512, 3);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.repeat.set(7, 1);
+      return tex;
+    }
+
+    function createCardboardEarthTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      const strata = [
+        { y: 0,   h: 85,  col: '#5c3a21' },
+        { y: 85,  h: 95,  col: '#784c2a' },
+        { y: 180, h: 90,  col: '#633e23' },
+        { y: 270, h: 110, col: '#855530' },
+        { y: 380, h: 132, col: '#54341c' }
+      ];
+      strata.forEach(s => {
+        ctx.fillStyle = s.col;
+        ctx.fillRect(0, s.y, 1024, s.h);
+        ctx.fillStyle = 'rgba(30, 15, 5, 0.42)';
+        ctx.beginPath();
+        ctx.moveTo(0, s.y + s.h);
+        for (let x = 0; x <= 1024; x += 32) {
+          ctx.lineTo(x, s.y + s.h - 4 + Math.sin(x * 0.015 + s.y) * 5);
+        }
+        ctx.lineTo(1024, s.y + s.h + 4);
+        ctx.lineTo(0, s.y + s.h + 4);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      return tex;
+    }
+
+    // Front vertical geological wall texture with curved Blue, Yellow, and Orange Reservoir domes
+    function createFrontGeologicalWallTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 2048;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      // 1. Stratified brown earth background
+      const strata = [
+        { y: 0,   h: 95,  col: '#59371e' },
+        { y: 95,  h: 105, col: '#754928' },
+        { y: 200, h: 100, col: '#5e3a20' },
+        { y: 300, h: 105, col: '#7d4f2c' },
+        { y: 405, h: 107, col: '#4f2f18' }
+      ];
+      strata.forEach(s => {
+        ctx.fillStyle = s.col;
+        ctx.fillRect(0, s.y, 2048, s.h);
+        ctx.fillStyle = 'rgba(25, 12, 4, 0.45)';
+        ctx.beginPath();
+        ctx.moveTo(0, s.y + s.h);
+        for (let x = 0; x <= 2048; x += 48) {
+          ctx.lineTo(x, s.y + s.h - 3 + Math.sin(x * 0.008 + s.y) * 7);
+        }
+        ctx.lineTo(2048, s.y + s.h + 5);
+        ctx.lineTo(0, s.y + s.h + 5);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // 2. Left Blue Dome (Injection Zone): X = 340 to 790
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(340, 512);
+      ctx.lineTo(340, 315);
+      ctx.quadraticCurveTo(565, 225, 790, 305);
+      ctx.lineTo(790, 512);
+      ctx.closePath();
+      const blueGrad = ctx.createLinearGradient(340, 250, 790, 512);
+      blueGrad.addColorStop(0, '#0369a1');
+      blueGrad.addColorStop(1, '#02457a');
+      ctx.fillStyle = blueGrad;
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#0c4a6e';
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. Center Yellow/Ochre Dome (Thermal Front): X = 790 to 1230
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(790, 512);
+      ctx.lineTo(790, 305);
+      ctx.quadraticCurveTo(1010, 235, 1230, 312);
+      ctx.lineTo(1230, 512);
+      ctx.closePath();
+      const yellowGrad = ctx.createLinearGradient(790, 250, 1230, 512);
+      yellowGrad.addColorStop(0, '#eab308');
+      yellowGrad.addColorStop(1, '#b45309');
+      ctx.fillStyle = yellowGrad;
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#713f12';
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. Right Orange/Rust Dome (Combustion In Situ Zone): X = 1230 to 1710
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(1230, 512);
+      ctx.lineTo(1230, 312);
+      ctx.quadraticCurveTo(1470, 240, 1710, 325);
+      ctx.lineTo(1710, 512);
+      ctx.closePath();
+      const orangeGrad = ctx.createLinearGradient(1230, 250, 1710, 512);
+      orangeGrad.addColorStop(0, '#ea580c');
+      orangeGrad.addColorStop(1, '#9a3412');
+      ctx.fillStyle = orangeGrad;
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#7c2d12';
+      ctx.stroke();
+      ctx.restore();
+
+      // 5. Center Plaque "Reservatório Maduro (Injeção de Ar e Combustão In Situ)"
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.roundRect(805, 376, 410, 94, 6);
+      ctx.fill();
+      ctx.strokeStyle = '#1E242B';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      ctx.fillStyle = '#1E242B';
+      ctx.font = 'bold 26px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Reservatório Maduro', 1010, 415);
+      ctx.font = '600 18px Inter, sans-serif';
+      ctx.fillText('(Injeção de Ar e Combustão In Situ)', 1010, 447);
+
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    // Institutional White & Gold Front Banner Strip (Zero Emojis — Clean Vector Shapes)
+    function createFrontBannerTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 2048;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, 2048, 128);
+
+      ctx.fillStyle = '#F5B800';
+      ctx.fillRect(0, 0, 2048, 8);
+      ctx.fillRect(0, 120, 2048, 8);
+
+      ctx.font = 'bold 29px Inter, sans-serif';
+      ctx.textBaseline = 'middle';
+
+      // 1. Petróleo Recuperado (Droplet vector)
+      ctx.fillStyle = '#1E242B';
+      ctx.beginPath();
+      ctx.arc(72, 68, 16, 0, Math.PI, false);
+      ctx.lineTo(72, 38);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillText('Petróleo Recuperado', 106, 64);
+
+      // 2. Energia Limpa (Lightning bolt vector)
+      ctx.fillStyle = '#F5B800';
+      ctx.beginPath();
+      ctx.moveTo(498, 38);
+      ctx.lineTo(476, 68);
+      ctx.lineTo(492, 68);
+      ctx.lineTo(484, 92);
+      ctx.lineTo(510, 60);
+      ctx.lineTo(494, 60);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#1E242B';
+      ctx.fillText('Energia Limpa', 528, 64);
+
+      // 3. Minerais Críticos (Diamond crystal vector)
+      ctx.fillStyle = '#D9A100';
+      ctx.beginPath();
+      ctx.moveTo(815, 42);
+      ctx.lineTo(835, 64);
+      ctx.lineTo(815, 86);
+      ctx.lineTo(795, 64);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#1E242B';
+      ctx.fillText('Minerais Críticos', 852, 64);
+
+      // 4. Desenvolvimento Local (Leaf/Sprout vector)
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath();
+      ctx.ellipse(1185, 64, 18, 10, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#1E242B';
+      ctx.fillText('Desenvolvimento Local', 1220, 64);
+
+      // Right Institutional Slogan
+      ctx.fillStyle = '#1E242B';
+      ctx.font = 'bold 28px Inter, sans-serif';
+      ctx.fillText('Um futuro sustentável para Angola', 1585, 64);
+
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    function createSignboardTexture(title, lines = [], options = {}) {
+      const w = options.width || 512;
+      const h = options.height || 240;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, w, h);
+
+      // Top ISPTEC gold accent bar
+      ctx.fillStyle = '#F5B800';
+      ctx.fillRect(0, 0, w, 14);
+
+      ctx.strokeStyle = '#1E242B';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(4, 4, w - 8, h - 8);
+
+      ctx.fillStyle = '#1E242B';
+      ctx.textAlign = options.align || 'center';
+      ctx.textBaseline = 'middle';
+
+      if (lines.length === 0) {
+        const titleLines = title.split('\n');
+        const fontSize = options.fontSize || (titleLines.length > 2 ? 35 : 40);
+        ctx.font = `bold ${fontSize}px Inter, sans-serif`;
+        const lineHeight = fontSize * 1.25;
+        const startY = h / 2 + 4 - ((titleLines.length - 1) * lineHeight) / 2;
+        titleLines.forEach((line, i) => {
+          ctx.fillText(line, w / 2, startY + i * lineHeight);
+        });
+      } else {
+        ctx.font = 'bold 28px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(title, 26, 44);
+
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(24, 68);
+        ctx.lineTo(w - 24, 68);
+        ctx.stroke();
+
+        lines.forEach((row, idx) => {
+          const y = 104 + idx * 42;
+          if (row.badgeColor) {
+            ctx.fillStyle = row.badgeColor;
+            ctx.fillRect(26, y - 10, 32, 20);
+            ctx.fillStyle = '#1E242B';
+            ctx.font = '600 23px Inter, sans-serif';
+            ctx.fillText(row.text, 70, y);
+          }
+        });
+      }
+
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    function createGrassGroundTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#4d7c3f';
+      ctx.fillRect(0, 0, 512, 512);
+
+      for (let i = 0; i < 9000; i++) {
+        const r = Math.random();
+        ctx.fillStyle = r < 0.35 ? '#3f6234' : r < 0.7 ? '#5c8d4c' : '#786246';
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 3, 3);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(28, 28);
+      return tex;
+    }
+
+    // =========================================================================
+    // 3. THREE.JS SCENE, SKY DOME, SUN, CLOUDS & 3D RAIN SYSTEM
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0xbae6fd, 0.0042);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 500);
+    camera.position.set(0, 18.5, 29);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2 - 0.02;
+    controls.minDistance = 7;
+    controls.maxDistance = 75;
+    controls.target.set(0, 1.0, 0.5);
+
+    // Sky Dome
+    const skyCanvas = document.createElement('canvas');
+    skyCanvas.width = 32;
+    skyCanvas.height = 256;
+    const skyCtx = skyCanvas.getContext('2d');
+    const skyTexture = new THREE.CanvasTexture(skyCanvas);
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(220, 32, 24),
+      new THREE.MeshBasicMaterial({ map: skyTexture, side: THREE.BackSide, fog: false })
+    );
+    scene.add(skyDome);
+
+    function updateSkyTexture(topHex, midHex, bottomHex) {
+      const grad = skyCtx.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0.0, topHex);
+      grad.addColorStop(0.48, midHex);
+      grad.addColorStop(0.54, bottomHex);
+      grad.addColorStop(1.0, bottomHex);
+      skyCtx.fillStyle = grad;
+      skyCtx.fillRect(0, 0, 32, 256);
+      skyTexture.needsUpdate = true;
+    }
+
+    // 3D Sun & Atmospheric Corona Halo
+    const sunGroup = new THREE.Group();
+    scene.add(sunGroup);
+
+    const sunSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(5.5, 24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xfffbeb, fog: false })
+    );
+    sunGroup.add(sunSphere);
+
+    const sunHalo = new THREE.Mesh(
+      new THREE.SphereGeometry(9.8, 24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.3, fog: false })
+    );
+    sunGroup.add(sunHalo);
+
+    // Volumetric Clouds
+    const clouds = [];
+    const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.88 });
+    function createCloud(x, y, z, scale) {
+      const group = new THREE.Group();
+      const puffs = [
+        [0, 0, 0, 2.3], [-1.9, -0.3, 0.2, 1.7], [2.0, -0.2, -0.1, 1.8],
+        [0.6, 0.7, 0.3, 1.6], [-0.8, 0.5, -0.2, 1.5], [0, -0.4, 0.6, 1.4]
+      ];
+      puffs.forEach(([px, py, pz, r]) => {
+        const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), cloudMat);
+        m.position.set(px, py, pz);
+        group.add(m);
+      });
+      group.position.set(x, y, z);
+      group.scale.setScalar(scale);
+      scene.add(group);
+      clouds.push({ group, speed: 0.35 + Math.random() * 0.25 });
+    }
+    createCloud(-55, 26, -65, 2.2);
+    createCloud(-12, 31, -78, 2.6);
+    createCloud(35, 27, -60, 2.3);
+    createCloud(72, 29, -45, 2.0);
+    createCloud(-68, 30, 15, 2.2);
+    createCloud(66, 28, 22, 2.1);
+
+    // 3D Rain Particle System (Streaks falling at wind angle)
+    const rainCount = 1600;
+    const rainGeo = new THREE.BufferGeometry();
+    const rainPositions = new Float32Array(rainCount * 6);
+    for (let i = 0; i < rainCount; i++) {
+      const rx = (Math.random() - 0.5) * 68;
+      const ry = Math.random() * 34;
+      const rz = (Math.random() - 0.5) * 52;
+      const len = 0.75 + Math.random() * 0.45;
+      rainPositions[i * 6 + 0] = rx;
+      rainPositions[i * 6 + 1] = ry;
+      rainPositions[i * 6 + 2] = rz;
+      rainPositions[i * 6 + 3] = rx - 0.14;
+      rainPositions[i * 6 + 4] = ry - len;
+      rainPositions[i * 6 + 5] = rz + 0.06;
+    }
+    rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
+    const rainMat = new THREE.LineBasicMaterial({
+      color: 0xdbeafe,
+      transparent: true,
+      opacity: 0.55
+    });
+    const rainLines = new THREE.LineSegments(rainGeo, rainMat);
+    rainLines.visible = false;
+    scene.add(rainLines);
+
+    // Starfield for Night Mode
+    const starGeo = new THREE.BufferGeometry();
+    const starVertices = [];
+    for (let i = 0; i < 900; i++) {
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.random() * Math.PI * 0.46;
+      const r = 195;
+      starVertices.push(
+        r * Math.sin(phi) * Math.cos(theta),
+        r * Math.cos(phi) + 10,
+        r * Math.sin(phi) * Math.sin(theta)
+      );
+    }
+    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starVertices, 3));
+    const starField = new THREE.Points(
+      starGeo,
+      new THREE.PointsMaterial({ color: 0xf8fafc, size: 0.85, transparent: true, opacity: 0, fog: false })
+    );
+    scene.add(starField);
+
+    // =========================================================================
+    // 4. LIGHTING & EXTERIOR TERRAIN
+    // =========================================================================
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+    scene.add(ambientLight);
+
+    const hemiLight = new THREE.HemisphereLight(0xbae6fd, 0x5c4033, 0.52);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.25);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.near = 10;
+    dirLight.shadow.camera.far = 140;
+    const d = 26;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    dirLight.shadow.bias = -0.0005;
+    scene.add(dirLight);
+
+    const groundMat = new THREE.MeshStandardMaterial({
+      map: createGrassGroundTexture(),
+      roughness: 0.92,
+      metalness: 0.02
+    });
+    const exteriorGround = new THREE.Mesh(new THREE.CircleGeometry(215, 64), groundMat);
+    exteriorGround.rotation.x = -Math.PI / 2;
+    exteriorGround.position.y = -2.22;
+    exteriorGround.receiveShadow = true;
+    scene.add(exteriorGround);
+
+    const hillMat = new THREE.MeshStandardMaterial({ color: 0x3f6234, roughness: 0.95, flatShading: true });
+    for (let i = 0; i < 24; i++) {
+      const angle = (i / 24) * Math.PI * 2;
+      const dist = 115 + (i % 3) * 18;
+      const hillRadius = 22 + (i % 4) * 7;
+      const hillHeight = 8 + (i % 3) * 5;
+      const hill = new THREE.Mesh(new THREE.ConeGeometry(hillRadius, hillHeight, 7), hillMat);
+      hill.position.set(Math.cos(angle) * dist, -2.22 + hillHeight * 0.42, Math.sin(angle) * dist);
+      scene.add(hill);
+    }
+
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.9, flatShading: true });
+    for (let i = 0; i < 36; i++) {
+      const angle = (i / 36) * Math.PI * 2;
+      const rx = Math.cos(angle) * (22 + Math.random() * 25);
+      const rz = Math.sin(angle) * (15 + Math.random() * 22);
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45 + Math.random() * 0.55, 0), rockMat);
+      rock.position.set(rx, -2.05, rz);
+      rock.scale.set(1.2, 0.65, 1.0);
+      rock.castShadow = true;
+      rock.receiveShadow = true;
+      scene.add(rock);
+    }
+
+    // =========================================================================
+    // 5. DIORAMA ARCHITECTURE — STRATIFIED EARTH MASS & FLUSH FRONT RESERVOIR
+    // =========================================================================
+    const diorama = new THREE.Group();
+    scene.add(diorama);
+
+    const interactiveTargets = [];
+    function registerClickable(mesh, unitKey) {
+      mesh.userData.unitKey = unitKey;
+      interactiveTargets.push(mesh);
+    }
+
+    const matGreenGrass = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.85 });
+    const matDarkGreenBush = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.88, flatShading: true });
+    const matCardboard = new THREE.MeshStandardMaterial({ map: createCardboardEarthTexture(), roughness: 0.9 });
+    const matFrontGeoWall = new THREE.MeshStandardMaterial({ map: createFrontGeologicalWallTexture(), roughness: 0.72 });
+    const matSteel = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.32 });
+    const matSilverTank = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.78, roughness: 0.24 });
+    const matYellowRail = new THREE.MeshStandardMaterial({ color: 0xF5B800, roughness: 0.38, metalness: 0.2 });
+    const matWhitePipe = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
+    const matConcrete = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8 });
+
+    // Solid Stratified Earth Block (Width = 32, Depth = 18, Height = 2.2)
+    const earthBlockGeo = new THREE.BoxGeometry(32, 2.2, 18);
+    const earthMaterials = [
+      matCardboard,     // +X right earth wall
+      matCardboard,     // -X left earth wall
+      matGreenGrass,    // +Y top green lawn surface
+      matCardboard,     // -Y bottom
+      matFrontGeoWall,  // +Z FRONT VERTICAL GEOLOGICAL WALL WITH CURVED RESERVOIR DOMES
+      matCardboard      // -Z back earth wall
+    ];
+    const earthBlock = new THREE.Mesh(earthBlockGeo, earthMaterials);
+    earthBlock.position.set(0, -1.1, 0);
+    earthBlock.castShadow = true;
+    earthBlock.receiveShadow = true;
+    diorama.add(earthBlock);
+    registerClickable(earthBlock, 'reservoir');
+
+    // Bottom Front White & ISPTEC Gold Slogan Strip
+    const frontBanner = new THREE.Mesh(
+      new THREE.BoxGeometry(32.06, 0.42, 0.14),
+      new THREE.MeshStandardMaterial({ map: createFrontBannerTexture(), roughness: 0.55 })
+    );
+    frontBanner.position.set(0, -2.01, 9.05);
+    frontBanner.castShadow = true;
+    diorama.add(frontBanner);
+
+    // Asphalt Road Network (Supports wet rain reflectivity dynamically)
+    const roadMat = new THREE.MeshStandardMaterial({
+      map: createAsphaltTexture(),
+      roughness: 0.82,
+      metalness: 0.08
+    });
+    const mainRoad = new THREE.Mesh(new THREE.BoxGeometry(31.9, 0.08, 2.3), roadMat);
+    mainRoad.position.set(0, 0.04, 2.2);
+    mainRoad.receiveShadow = true;
+    diorama.add(mainRoad);
+
+    const crossRoad = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 9.8), roadMat);
+    crossRoad.position.set(7.2, 0.04, -3.6);
+    crossRoad.receiveShadow = true;
+    diorama.add(crossRoad);
+
+    // Foliage Mounds along Front Rim & Clean Right Corner (No Arduino)
+    function addFoliageCluster(x, y, z, scale = 1) {
+      const geo = new THREE.DodecahedronGeometry(0.45 * scale, 1);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        pos.setXYZ(
+          i,
+          pos.getX(i) * (0.85 + Math.random() * 0.4),
+          pos.getY(i) * (0.55 + Math.random() * 0.35),
+          pos.getZ(i) * (0.85 + Math.random() * 0.4)
+        );
+      }
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, matDarkGreenBush);
+      mesh.position.set(x, y + 0.16 * scale, z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      diorama.add(mesh);
+    }
+
+    for (let fx = -15.2; fx <= 15.2; fx += 1.25) {
+      if (Math.abs(fx - (-6.2)) > 0.9 && Math.abs(fx - 5.2) > 0.9) {
+        addFoliageCluster(fx, 0.02, 8.65 + (Math.random() - 0.5) * 0.25, 0.95 + Math.random() * 0.35);
+      }
+    }
+    const extraBushes = [
+      [-14.5, 0.02, 5.2, 1.3], [-13.2, 0.02, 6.4, 1.4], [-11.8, 0.02, 5.0, 1.3], [-10.4, 0.02, 6.2, 1.2],
+      [-14.6, 0.02, 7.3, 1.2], [-12.2, 0.02, 7.5, 1.1],
+      [-7.2, 0.02, -1.2, 1.1], [-6.8, 0.02, -2.5, 1.0], [-7.0, 0.02, -4.5, 1.2],
+      [-0.5, 0.02, -8.2, 1.2], [1.5, 0.02, -8.3, 1.1], [4.5, 0.02, -8.2, 1.2],
+      [9.5, 0.02, 0.2, 1.1], [14.8, 0.02, -1.5, 1.1],
+      // Clean landscaped corner on front-right where Arduino used to be
+      [11.2, 0.02, 6.8, 1.25], [12.8, 0.02, 7.2, 1.35], [14.4, 0.02, 6.5, 1.2], [14.2, 0.02, 8.1, 1.15]
+    ];
+    extraBushes.forEach(b => addFoliageCluster(b[0], b[1], b[2], b[3]));
+
+    // =========================================================================
+    // 6. HELPER BUILDERS FOR RAILINGS, BEACONS & PHYSICAL PLAQUES
+    // =========================================================================
+    const industrialLeds = [];
+    const industrialPointLights = [];
+
+    function addStatusLed(parent, x, y, z, colorHex, addPointLight = false) {
+      const bulbGeo = new THREE.SphereGeometry(0.14, 12, 12);
+      const bulbMat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        emissive: colorHex,
+        emissiveIntensity: 1.6,
+        roughness: 0.2
+      });
+      const bulb = new THREE.Mesh(bulbGeo, bulbMat);
+      bulb.position.set(x, y, z);
+      parent.add(bulb);
+
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.15, 0.17, 0.12, 12),
+        new THREE.MeshStandardMaterial({ color: 0x1E242B })
+      );
+      base.position.set(x, y - 0.1, z);
+      parent.add(base);
+
+      industrialLeds.push({ mesh: bulb, baseColor: new THREE.Color(colorHex) });
+
+      if (addPointLight) {
+        const pt = new THREE.PointLight(colorHex, 0.85, 7);
+        pt.position.set(x, y + 0.15, z);
+        parent.add(pt);
+        industrialPointLights.push({ light: pt, defaultIntensity: 0.85 });
+      }
+      return bulb;
+    }
+
+    function createYellowRailing(width, depth, height = 0.55) {
+      const group = new THREE.Group();
+      const r = 0.035;
+      const hw = width / 2;
+      const hd = depth / 2;
+
+      const corners = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]];
+      corners.forEach(([cx, cz]) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(r, r, height, 8), matYellowRail);
+        post.position.set(cx, height / 2, cz);
+        group.add(post);
+      });
+
+      [height, height * 0.52].forEach(barY => {
+        const frontBar = new THREE.Mesh(new THREE.BoxGeometry(width, r * 1.6, r * 1.6), matYellowRail);
+        frontBar.position.set(0, barY, hd);
+        group.add(frontBar);
+
+        const backBar = new THREE.Mesh(new THREE.BoxGeometry(width, r * 1.6, r * 1.6), matYellowRail);
+        backBar.position.set(0, barY, -hd);
+        group.add(backBar);
+
+        const leftBar = new THREE.Mesh(new THREE.BoxGeometry(r * 1.6, r * 1.6, depth), matYellowRail);
+        leftBar.position.set(-hw, barY, 0);
+        group.add(leftBar);
+
+        const rightBar = new THREE.Mesh(new THREE.BoxGeometry(r * 1.6, r * 1.6, depth), matYellowRail);
+        rightBar.position.set(hw, barY, 0);
+        group.add(rightBar);
+      });
+
+      return group;
+    }
+
+    function addPhysicalSignboard(parent, x, y, z, text, w = 2.6, h = 1.15, unitKey = null) {
+      const group = new THREE.Group();
+      group.position.set(x, y, z);
+
+      const boardMat = new THREE.MeshStandardMaterial({
+        map: createSignboardTexture(text, [], { width: 512, height: 224 }),
+        roughness: 0.45
+      });
+      const board = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.06), boardMat);
+      board.position.y = h / 2 + 0.55;
+      board.castShadow = true;
+      group.add(board);
+      if (unitKey) registerClickable(board, unitKey);
+
+      const stickMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.5, roughness: 0.4 });
+      [-w * 0.25, w * 0.25].forEach(sx => {
+        const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.65, 8), stickMat);
+        stick.position.set(sx, 0.32, 0);
+        group.add(stick);
+      });
+
+      parent.add(group);
+      return group;
+    }
+
+    // =========================================================================
+    // 7. SURFACE INDUSTRIAL UNITS & FLUSH FRONT WELLS
+    // =========================================================================
+
+    // A. UNIDADE DE GERAÇÃO DE VAPOR (RECUPERAÇÃO TÉRMICA) — Far Left (-11.2, -3.6)
+    const thermalUnit = new THREE.Group();
+    thermalUnit.position.set(-11.2, 0.04, -3.6);
+    diorama.add(thermalUnit);
+
+    const thermalBase = new THREE.Mesh(new THREE.BoxGeometry(5.6, 1.4, 4.4), matConcrete);
+    thermalBase.position.y = 0.7;
+    thermalBase.castShadow = true;
+    thermalBase.receiveShadow = true;
+    thermalUnit.add(thermalBase);
+    registerClickable(thermalBase, 'thermal');
+
+    const thermalDeck1 = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.18, 4.8), matSteel);
+    thermalDeck1.position.y = 1.45;
+    thermalDeck1.castShadow = true;
+    thermalUnit.add(thermalDeck1);
+
+    const railT1 = createYellowRailing(5.9, 4.7, 0.55);
+    railT1.position.y = 1.54;
+    thermalUnit.add(railT1);
+
+    for (let st = 0; st < 6; st++) {
+      const step = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.06, 0.22), matYellowRail);
+      step.position.set(3.2, 0.22 + st * 0.22, 1.4 - st * 0.22);
+      thermalUnit.add(step);
+    }
+
+    // Large horizontal silver boiler tank + red valve handwheels
+    const boilerGroup = new THREE.Group();
+    boilerGroup.position.set(-0.2, 2.35, 0.4);
+    const boilerCyl = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 3.6, 24), matSilverTank);
+    boilerCyl.rotation.z = Math.PI / 2;
+    boilerCyl.castShadow = true;
+    boilerGroup.add(boilerCyl);
+
+    const capL = new THREE.Mesh(new THREE.SphereGeometry(0.75, 20, 16), matSilverTank);
+    capL.position.x = -1.8;
+    boilerGroup.add(capL);
+    const capR = new THREE.Mesh(new THREE.SphereGeometry(0.75, 20, 16), matSilverTank);
+    capR.position.x = 1.8;
+    boilerGroup.add(capR);
+
+    // Red valve handwheels on boiler
+    [-0.9, 0.9].forEach(vx => {
+      const valve = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 8, 16), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+      valve.position.set(vx, 0.85, 0.2);
+      boilerGroup.add(valve);
+    });
+    thermalUnit.add(boilerGroup);
+    registerClickable(boilerCyl, 'thermal');
+
+    const thermalDeck2 = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.16, 3.8), matSteel);
+    thermalDeck2.position.set(0, 3.35, -0.2);
+    thermalUnit.add(thermalDeck2);
+
+    const railT2 = createYellowRailing(5.1, 3.7, 0.5);
+    railT2.position.set(0, 3.43, -0.2);
+    thermalUnit.add(railT2);
+
+    [[-2.4, -1.9], [2.4, -1.9], [-2.4, 1.5], [2.4, 1.5]].forEach(([cx, cz]) => {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.0, 0.18), matSteel);
+      col.position.set(cx, 2.4, cz);
+      thermalUnit.add(col);
+    });
+
+    const thermalChimney = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.44, 4.8, 20), matSteel);
+    thermalChimney.position.set(-1.3, 3.8, -0.8);
+    thermalChimney.castShadow = true;
+    thermalUnit.add(thermalChimney);
+
+    const thermalPipe2 = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 3.8, 16), matWhitePipe);
+    thermalPipe2.position.set(1.2, 3.3, -0.9);
+    thermalUnit.add(thermalPipe2);
+
+    addStatusLed(thermalUnit, -2.8, 1.65, 2.2, 0xef4444, true);
+    addStatusLed(thermalUnit, 2.7, 1.65, 2.2, 0x22c55e, false);
+    addStatusLed(thermalUnit, -2.3, 3.55, 1.5, 0xF5B800, false);
+
+    addPhysicalSignboard(thermalUnit, 0.5, 3.45, -1.5, "Unidade de\nGeração de Vapor\n(Recuperação Térmica)", 2.9, 1.25, 'thermal');
+
+    // B. POÇO INJETOR (I-01) — Blue Christmas Tree + Flush Front Well Pipe (-6.2)
+    const christmasTreeGroup = new THREE.Group();
+    christmasTreeGroup.position.set(-6.2, 0.04, 5.4);
+    diorama.add(christmasTreeGroup);
+
+    const blueWellMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.5, roughness: 0.3 });
+    const wellStem = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 1.75, 16), blueWellMat);
+    wellStem.position.y = 0.88;
+    wellStem.castShadow = true;
+    christmasTreeGroup.add(wellStem);
+    registerClickable(wellStem, 'injector');
+
+    const crossArm = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.5, 14), blueWellMat);
+    crossArm.rotation.z = Math.PI / 2;
+    crossArm.position.y = 1.25;
+    christmasTreeGroup.add(crossArm);
+
+    [-0.8, 0.8].forEach(vx => {
+      const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.045, 8, 16), new THREE.MeshStandardMaterial({ color: 0xF5B800 }));
+      wheel.rotation.y = Math.PI / 2;
+      wheel.position.set(vx, 1.25, 0);
+      christmasTreeGroup.add(wheel);
+    });
+
+    const topCap = new THREE.Mesh(new THREE.SphereGeometry(0.26, 14, 14), blueWellMat);
+    topCap.position.y = 1.85;
+    christmasTreeGroup.add(topCap);
+
+    addPhysicalSignboard(christmasTreeGroup, 0, 1.85, -0.3, "Poço Injetor\n(I-01)", 1.95, 0.9, 'injector');
+
+    const injectorFrontWell = new THREE.Group();
+    injectorFrontWell.position.set(-6.2, 0.02, 8.95);
+    diorama.add(injectorFrontWell);
+
+    const injPlatform = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.22, 1.35), matCardboard);
+    injPlatform.position.set(0, 0.11, -0.2);
+    injPlatform.castShadow = true;
+    injectorFrontWell.add(injPlatform);
+
+    const injSubPipe = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.32, 1.82, 20, 1, false, 0, Math.PI),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.35, roughness: 0.5 })
+    );
+    injSubPipe.rotation.y = -Math.PI / 2;
+    injSubPipe.position.set(0, -0.88, 0.06);
+    injectorFrontWell.add(injSubPipe);
+    registerClickable(injSubPipe, 'injector');
+
+    // C. UNIDADE DE SEPARAÇÃO — Center-Left (-2.4, -3.4)
+    const sepUnit = new THREE.Group();
+    sepUnit.position.set(-2.4, 0.04, -3.4);
+    diorama.add(sepUnit);
+
+    const sepDeck = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.18, 4.6), matSteel);
+    sepDeck.position.y = 1.4;
+    sepDeck.castShadow = true;
+    sepUnit.add(sepDeck);
+
+    const railSep = createYellowRailing(6.1, 4.5, 0.52);
+    railSep.position.y = 1.49;
+    sepUnit.add(railSep);
+
+    [[-2.8, -2.0], [2.8, -2.0], [-2.8, 2.0], [2.8, 2.0], [0, -2.0], [0, 2.0]].forEach(([px, pz]) => {
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1.4, 0.2), matSteel);
+      pillar.position.set(px, 0.7, pz);
+      sepUnit.add(pillar);
+    });
+
+    const shelter = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.15, 1.4), matConcrete);
+    shelter.position.set(0.2, 0.58, 1.1);
+    shelter.castShadow = true;
+    sepUnit.add(shelter);
+
+    const frontFence = createYellowRailing(2.6, 1.2, 0.45);
+    frontFence.position.set(0.2, 0.0, 2.5);
+    sepUnit.add(frontFence);
+
+    const sepVessel = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 3.5, 24), matSilverTank);
+    sepVessel.rotation.z = Math.PI / 2;
+    sepVessel.position.set(-0.6, 2.25, 0.2);
+    sepVessel.castShadow = true;
+    sepUnit.add(sepVessel);
+    registerClickable(sepVessel, 'separation');
+
+    const sepCapL = new THREE.Mesh(new THREE.SphereGeometry(0.68, 18, 16), matSilverTank);
+    sepCapL.position.set(-2.35, 2.25, 0.2);
+    sepUnit.add(sepCapL);
+    const sepCapR = new THREE.Mesh(new THREE.SphereGeometry(0.68, 18, 16), matSilverTank);
+    sepCapR.position.set(1.15, 2.25, 0.2);
+    sepUnit.add(sepCapR);
+
+    const fracTower1 = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 2.6, 20), matSilverTank);
+    fracTower1.position.set(2.1, 2.7, -0.4);
+    fracTower1.castShadow = true;
+    sepUnit.add(fracTower1);
+
+    const fracTower2 = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 2.1, 20), matSilverTank);
+    fracTower2.position.set(2.1, 2.45, 0.9);
+    fracTower2.castShadow = true;
+    sepUnit.add(fracTower2);
+
+    const pipeToInj = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 3.6, 12), matWhitePipe);
+    pipeToInj.rotation.z = Math.PI / 2;
+    pipeToInj.position.set(-4.3, 0.25, 3.6);
+    sepUnit.add(pipeToInj);
+
+    addStatusLed(sepUnit, -2.7, 2.15, 2.1, 0xef4444, true);
+    addStatusLed(sepUnit, 2.1, 4.1, -0.4, 0x22c55e, true);
+
+    addPhysicalSignboard(sepUnit, -0.5, 2.95, -1.6, "Unidade de\nSeparação", 2.4, 1.05, 'separation');
+
+    // D. POÇO PRODUTOR (P-01) — Pumpjack + Flush Front Extraction Well Pipe (5.2)
+    const producerUnit = new THREE.Group();
+    producerUnit.position.set(3.6, 0.04, -2.4);
+    diorama.add(producerUnit);
+
+    const prodPad = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.12, 4.2), new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.7 }));
+    prodPad.position.y = 0.06;
+    prodPad.receiveShadow = true;
+    producerUnit.add(prodPad);
+    registerClickable(prodPad, 'producer');
+
+    const prodFence = createYellowRailing(4.5, 4.1, 0.48);
+    prodFence.position.y = 0.12;
+    producerUnit.add(prodFence);
+
+    const matBlackPump = new THREE.MeshStandardMaterial({ color: 0x1E242B, roughness: 0.4, metalness: 0.5 });
+    const matYellowPump = new THREE.MeshStandardMaterial({ color: 0xF5B800, roughness: 0.35, metalness: 0.3 });
+
+    const pjSkid = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, 1.1), matBlackPump);
+    pjSkid.position.set(0, 0.22, 0.3);
+    producerUnit.add(pjSkid);
+
+    const samsonL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.85, 0.18), matBlackPump);
+    samsonL.position.set(0.15, 1.1, 0.3);
+    samsonL.rotation.z = 0.18;
+    producerUnit.add(samsonL);
+
+    const samsonR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.85, 0.18), matBlackPump);
+    samsonR.position.set(-0.25, 1.1, 0.3);
+    samsonR.rotation.z = -0.18;
+    producerUnit.add(samsonR);
+
+    const crankWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.25, 20), matYellowPump);
+    crankWheel.rotation.x = Math.PI / 2;
+    crankWheel.position.set(-1.05, 0.85, 0.3);
+    producerUnit.add(crankWheel);
+
+    const walkingBeamGroup = new THREE.Group();
+    walkingBeamGroup.position.set(-0.05, 1.98, 0.3);
+    producerUnit.add(walkingBeamGroup);
+
+    const beamBar = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.22, 0.24), matBlackPump);
+    walkingBeamGroup.add(beamBar);
+
+    const horseHead = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.32, 16, 1, false, 0, Math.PI), matYellowPump);
+    horseHead.rotation.z = -Math.PI / 2;
+    horseHead.position.set(1.35, -0.1, 0);
+    walkingBeamGroup.add(horseHead);
+
+    const polishedRod = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.6, 8), matSilverTank);
+    polishedRod.position.set(1.65, 1.0, 0.3);
+    producerUnit.add(polishedRod);
+
+    addPhysicalSignboard(producerUnit, 0.2, 2.35, -1.6, "Poço Produtor\n(P-01)", 2.15, 0.95, 'producer');
+
+    const prodWellGroup = new THREE.Group();
+    prodWellGroup.position.set(5.2, 0.02, 8.95);
+    diorama.add(prodWellGroup);
+
+    const prodCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.75, 0.24, 20), matCardboard);
+    prodCollar.position.set(0, 0.12, -0.18);
+    prodWellGroup.add(prodCollar);
+
+    addStatusLed(prodWellGroup, 0, 0.44, -0.18, 0xef4444, true);
+
+    const prodSubPipe = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.32, 0.32, 1.82, 20, 1, false, 0, Math.PI),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.35, roughness: 0.5 })
+    );
+    prodSubPipe.rotation.y = -Math.PI / 2;
+    prodSubPipe.position.set(0, -0.88, 0.06);
+    prodWellGroup.add(prodSubPipe);
+    registerClickable(prodSubPipe, 'producer');
+
+    // E. TOCHA (FLARE) — Tall Red & White Lattice Tower (8.5, -5.4)
+    const flareUnit = new THREE.Group();
+    flareUnit.position.set(8.5, 0.04, -5.4);
+    diorama.add(flareUnit);
+
+    const flareHeight = 7.4;
+    const matRedTower = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 });
+    const matWhiteTower = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+
+    const flareRiser = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, flareHeight + 0.4, 14), matSteel);
+    flareRiser.position.y = (flareHeight + 0.4) / 2;
+    flareUnit.add(flareRiser);
+    registerClickable(flareRiser, 'flare');
+
+    const segments = 8;
+    const segH = flareHeight / segments;
+    for (let s = 0; s < segments; s++) {
+      const y0 = s * segH;
+      const y1 = (s + 1) * segH;
+      const r0 = 0.65 * (1 - (s / segments) * 0.55);
+      const r1 = 0.65 * (1 - ((s + 1) / segments) * 0.55);
+      const segMat = s % 2 === 0 ? matRedTower : matWhiteTower;
+
+      const corners0 = [[-r0, -r0], [r0, -r0], [r0, r0], [-r0, r0]];
+      const corners1 = [[-r1, -r1], [r1, -r1], [r1, r1], [-r1, r1]];
+
+      for (let c = 0; c < 4; c++) {
+        const nextC = (c + 1) % 4;
+        const pA = new THREE.Vector3(corners0[c][0], y0, corners0[c][1]);
+        const pB = new THREE.Vector3(corners1[c][0], y1, corners1[c][1]);
+        const legLen = pA.distanceTo(pB);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, legLen, 8), segMat);
+        leg.position.copy(pA).lerp(pB, 0.5);
+        leg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pB.clone().sub(pA).normalize());
+        flareUnit.add(leg);
+
+        const hA = new THREE.Vector3(corners1[c][0], y1, corners1[c][1]);
+        const hB = new THREE.Vector3(corners1[nextC][0], y1, corners1[nextC][1]);
+        const hLen = hA.distanceTo(hB);
+        const hBrace = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, hLen, 6), segMat);
+        hBrace.position.copy(hA).lerp(hB, 0.5);
+        hBrace.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), hB.clone().sub(hA).normalize());
+        flareUnit.add(hBrace);
+      }
+    }
+
+    const burnerTip = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.16, 0.35, 16), new THREE.MeshStandardMaterial({ color: 0x1E242B }));
+    burnerTip.position.y = flareHeight + 0.25;
+    flareUnit.add(burnerTip);
+
+    const flameGroup = new THREE.Group();
+    flameGroup.position.set(0, flareHeight + 0.45, 0);
+    flareUnit.add(flameGroup);
+
+    const outerFlameGeo = new THREE.ConeGeometry(0.48, 1.65, 16);
+    outerFlameGeo.translate(0, 0.75, 0);
+    const outerFlame = new THREE.Mesh(outerFlameGeo, new THREE.MeshBasicMaterial({ color: 0xff5500, transparent: true, opacity: 0.88 }));
+    flameGroup.add(outerFlame);
+
+    const innerFlameGeo = new THREE.ConeGeometry(0.28, 1.15, 16);
+    innerFlameGeo.translate(0, 0.55, 0);
+    const innerFlame = new THREE.Mesh(innerFlameGeo, new THREE.MeshBasicMaterial({ color: 0xF5B800, transparent: true, opacity: 0.95 }));
+    flameGroup.add(innerFlame);
+
+    const flarePointLight = new THREE.PointLight(0xff6b00, 2.4, 26);
+    flarePointLight.position.set(0, flareHeight + 1.1, 0);
+    flareUnit.add(flarePointLight);
+
+    addPhysicalSignboard(flareUnit, 1.5, 6.2, 0, "Tocha\n(Flare)", 1.65, 0.85, 'flare');
+
+    // F. UNIDADE DE APROVEITAMENTO DE ENERGIA GEOTÉRMICA — Back Right (11.8, -4.4)
+    const geoUnit = new THREE.Group();
+    geoUnit.position.set(11.8, 0.04, -4.4);
+    diorama.add(geoUnit);
+
+    const geoBase = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.3, 3.8), matConcrete);
+    geoBase.position.y = 0.65;
+    geoBase.castShadow = true;
+    geoUnit.add(geoBase);
+    registerClickable(geoBase, 'geothermal');
+
+    const geoDeck = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.16, 4.0), matSteel);
+    geoDeck.position.y = 1.35;
+    geoUnit.add(geoDeck);
+
+    const railGeo = createYellowRailing(4.5, 3.9, 0.48);
+    railGeo.position.y = 1.43;
+    geoUnit.add(railGeo);
+
+    [-1.25, 0, 1.25].forEach((sx, idx) => {
+      const silo = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 2.2, 20), matSilverTank);
+      silo.position.set(sx, 2.45, idx % 2 === 0 ? -0.3 : 0.35);
+      silo.castShadow = true;
+      geoUnit.add(silo);
+      registerClickable(silo, 'geothermal');
+
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.52, 16, 12, 0, Math.PI * 2, 0, Math.PI / 2), matSilverTank);
+      dome.position.set(sx, 3.55, idx % 2 === 0 ? -0.3 : 0.35);
+      geoUnit.add(dome);
+    });
+
+    addStatusLed(geoUnit, -2.0, 1.55, 1.8, 0xF5B800, true);
+    addPhysicalSignboard(geoUnit, 0, 3.65, -1.4, "Unidade de\nAproveitamento de\nEnergia Geotérmica", 2.75, 1.2, 'geothermal');
+
+    // G. UNIDADE DE RECUPERAÇÃO DE MINERAIS CRÍTICOS — Front Right (12.2, -0.3)
+    const minUnit = new THREE.Group();
+    minUnit.position.set(12.2, 0.04, -0.3);
+    diorama.add(minUnit);
+
+    const minBuilding = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.5, 2.8), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.6 }));
+    minBuilding.position.y = 0.75;
+    minBuilding.castShadow = true;
+    minUnit.add(minBuilding);
+    registerClickable(minBuilding, 'minerals');
+
+    const redRoofPatch = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.08, 2.5), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 }));
+    redRoofPatch.position.set(-1.1, 1.52, 0);
+    minUnit.add(redRoofPatch);
+
+    [-1.4, -0.5, 0.4, 1.3].forEach(wx => {
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.08), new THREE.MeshStandardMaterial({ color: 0x1E242B }));
+      win.position.set(wx, 0.85, 1.41);
+      minUnit.add(win);
+    });
+
+    [0.5, 1.65].forEach(tx => {
+      const towerGeo = new THREE.CylinderGeometry(0.36, 0.55, 1.35, 20, 1, true);
+      const towerMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, side: THREE.DoubleSide });
+      const tower = new THREE.Mesh(towerGeo, towerMat);
+      tower.position.set(tx, 2.15, 0);
+      tower.castShadow = true;
+      minUnit.add(tower);
+      registerClickable(tower, 'minerals');
+
+      addStatusLed(minUnit, tx, 2.45, 0, 0xF5B800, true);
+    });
+
+    addPhysicalSignboard(minUnit, 0.8, 2.65, -1.1, "Unidade de\nRecuperação de\nMinerais Críticos", 2.65, 1.15, 'minerals');
+
+    // H. LEGENDA SIGNBOARD ON BOTTOM-LEFT (ARDUINO COMPLETELY REMOVED ON RIGHT)
+    const legendaTex = createSignboardTexture("Legenda Geológica", [
+      { badgeColor: "#0369a1", text: "Injeção de Ar / Água" },
+      { badgeColor: "#c2410c", text: "Zona de Combustão" },
+      { badgeColor: "#F5B800", text: "Fluxo de Petróleo" },
+      { badgeColor: "#0ea5e9", text: "Água Produzida" }
+    ], { width: 420, height: 260, align: 'left' });
+
+    const legendaMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(3.2, 1.85, 0.08),
+      new THREE.MeshStandardMaterial({ map: legendaTex, roughness: 0.45 })
+    );
+    legendaMesh.position.set(-13.8, -0.82, 9.15);
+    legendaMesh.rotation.x = -0.14;
+    legendaMesh.castShadow = true;
+    diorama.add(legendaMesh);
+
+    // =========================================================================
+    // 8. ANIMATED TANKER TRUCKS & ARTICULATED ISPTEC ENGINEERS IN FIELD
+    // =========================================================================
+    const movingVehicles = [];
+
+    function createTankerTruck(cabColorHex, stripeColorHex) {
+      const truck = new THREE.Group();
+      const chassis = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.24, 1.02), new THREE.MeshStandardMaterial({ color: 0x1E242B }));
+      chassis.position.y = 0.34;
+      truck.add(chassis);
+
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.92, 0.98), new THREE.MeshStandardMaterial({ color: cabColorHex, roughness: 0.32 }));
+      cab.position.set(1.06, 0.84, 0);
+      cab.castShadow = true;
+      truck.add(cab);
+
+      const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.38, 0.82), new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.1 }));
+      windshield.position.set(1.5, 0.96, 0);
+      truck.add(windshield);
+
+      const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1.95, 20), matWhitePipe);
+      tank.rotation.z = Math.PI / 2;
+      tank.position.set(-0.45, 0.9, 0);
+      tank.castShadow = true;
+      truck.add(tank);
+
+      const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.51, 0.51, 0.36, 20), new THREE.MeshStandardMaterial({ color: stripeColorHex }));
+      stripe.rotation.z = Math.PI / 2;
+      stripe.position.set(-0.45, 0.9, 0);
+      truck.add(stripe);
+
+      // Headlights & Taillights
+      const headL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      headL.position.set(1.53, 0.52, 0.35);
+      const headR = headL.clone();
+      headR.position.z = -0.35;
+      truck.add(headL, headR);
+
+      const tailL = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+      tailL.position.set(-1.55, 0.45, 0.35);
+      const tailR = tailL.clone();
+      tailR.position.z = -0.35;
+      truck.add(tailL, tailR);
+
+      const wheels = [];
+      [[-1.08, 0.54], [-1.08, -0.54], [-0.3, 0.54], [-0.3, -0.54], [1.06, 0.54], [1.06, -0.54]].forEach(([wx, wz]) => {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.18, 16), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+        wheel.rotation.x = Math.PI / 2;
+        wheel.position.set(wx, 0.27, wz);
+        truck.add(wheel);
+        wheels.push(wheel);
+      });
+
+      diorama.add(truck);
+      return { group: truck, wheels };
+    }
+
+    // 1. Parked Red & White Tanker near Thermal Unit (matching reference photo)
+    const parkedTruck = createTankerTruck(0xdc2626, 0xdc2626);
+    parkedTruck.group.position.set(-11.4, 0.08, 1.75);
+
+    // 2. Moving ISPTEC Gold & White Tanker cruising along main avenue
+    const activeTruck1 = createTankerTruck(0xF5B800, 0x1E242B);
+    activeTruck1.group.position.set(-14.0, 0.08, 2.75);
+    movingVehicles.push({
+      mesh: activeTruck1.group,
+      wheels: activeTruck1.wheels,
+      x: -14.0,
+      z: 2.75,
+      dir: 1,
+      speed: 2.35,
+      pauseTimer: 0,
+      stopX: 11.5
+    });
+
+    // 3. Moving White & Red Tanker cruising in opposite lane
+    const activeTruck2 = createTankerTruck(0xf8fafc, 0xdc2626);
+    activeTruck2.group.position.set(13.5, 0.08, 1.75);
+    activeTruck2.group.rotation.y = Math.PI;
+    movingVehicles.push({
+      mesh: activeTruck2.group,
+      wheels: activeTruck2.wheels,
+      x: 13.5,
+      z: 1.75,
+      dir: -1,
+      speed: 2.0,
+      pauseTimer: 0,
+      stopX: -3.2
+    });
+
+    // Articulated Field Engineers & Operators (ISPTEC Yellow Hardhats & Reflective Vests)
+    const fieldOperators = [];
+    const matHardhat = new THREE.MeshStandardMaterial({ color: 0xF5B800, roughness: 0.25 });
+    const matSkin = new THREE.MeshStandardMaterial({ color: 0x8d5524, roughness: 0.6 });
+    const matVest = new THREE.MeshStandardMaterial({ color: 0xF5B800, roughness: 0.5 });
+    const matPants = new THREE.MeshStandardMaterial({ color: 0x1E242B, roughness: 0.7 });
+
+    function createFieldOperator(x, y, z, mode = 'walk', patrolAxis = 'x', range = 1.6, speed = 1.1) {
+      const root = new THREE.Group();
+      root.position.set(x, y, z);
+
+      // Legs
+      const legL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.38, 0.11), matPants);
+      legL.position.set(-0.07, 0.19, 0);
+      const legR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.38, 0.11), matPants);
+      legR.position.set(0.07, 0.19, 0);
+      root.add(legL, legR);
+
+      // Torso with ISPTEC Safety Vest
+      const torso = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.38, 0.16), matVest);
+      torso.position.y = 0.56;
+      torso.castShadow = true;
+      root.add(torso);
+
+      // White reflective stripe across vest
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.06, 0.17), matWhitePipe);
+      stripe.position.y = 0.56;
+      root.add(stripe);
+
+      // Arms
+      const armL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.34, 0.09), matVest);
+      armL.position.set(-0.19, 0.56, 0);
+      const armR = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.34, 0.09), matVest);
+      armR.position.set(0.19, 0.56, 0);
+      root.add(armL, armR);
+
+      // Head + Yellow ISPTEC Safety Helmet
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 12), matSkin);
+      head.position.y = 0.85;
+      root.add(head);
+
+      const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.125, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), matHardhat);
+      helmet.position.y = 0.87;
+      root.add(helmet);
+
+      diorama.add(root);
+      fieldOperators.push({
+        root,
+        legL,
+        legR,
+        armL,
+        armR,
+        origin: new THREE.Vector3(x, y, z),
+        mode,
+        patrolAxis,
+        range,
+        speed,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    // Operators walking along elevated catwalks & operating valves across units
+    createFieldOperator(-11.2, 1.54, -1.6, 'walk', 'x', 2.1, 0.9);   // Thermal Unit Deck 1
+    createFieldOperator(-11.5, 3.43, -2.5, 'operate', 'x', 0, 1.5);  // Thermal Unit Deck 2 Boiler Valve
+    createFieldOperator(-2.4,  1.49, -1.5, 'walk', 'x', 2.3, 0.85);  // Separation Unit Catwalk
+    createFieldOperator(-5.4,  0.04,  5.2, 'operate', 'x', 0, 1.4);  // Injector Well I-01 Inspection
+    createFieldOperator( 2.2,  0.04, -0.5, 'operate', 'x', 0, 1.3);  // Producer Well P-01 Monitoring
+    createFieldOperator(11.8,  1.43, -2.7, 'walk', 'x', 1.6, 0.8);   // Geothermal Unit Deck
+    createFieldOperator(11.6,  0.04,  1.3, 'walk', 'x', 1.8, 0.95);  // Critical Minerals Front Walkway
+
+    // =========================================================================
+    // 9. ANIMATED SUBTERRANEAN FLOW ARROWS & STEAM EMITTERS
+    // =========================================================================
+    const animatedArrows = [];
+
+    function createFrontWallArrow(x, y, z, rotZ, colorHex, axis, minVal, maxVal, speed) {
+      const group = new THREE.Group();
+      const shaft = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, 0.11, 0.05),
+        new THREE.MeshBasicMaterial({ color: colorHex })
+      );
+      const head = new THREE.Mesh(
+        new THREE.ConeGeometry(0.18, 0.28, 3),
+        new THREE.MeshBasicMaterial({ color: colorHex })
+      );
+      head.rotation.z = -Math.PI / 2;
+      head.position.x = 0.28;
+      group.add(shaft, head);
+
+      group.position.set(x, y, z);
+      group.rotation.z = rotZ;
+      diorama.add(group);
+
+      animatedArrows.push({ mesh: group, axis, minVal, maxVal, speed });
+    }
+
+    [-9.6, -7.8, -5.0].forEach(ax => {
+      createFrontWallArrow(ax, -1.28, 9.04, 0, 0xffffff, 'x', -10.2, -4.1, 1.35);
+      createFrontWallArrow(ax, -1.68, 9.04, 0, 0xffffff, 'x', -10.2, -4.1, 1.35);
+    });
+
+    [-0.25, -0.78, -1.32].forEach(ay => {
+      createFrontWallArrow(-6.2, ay, 9.18, -Math.PI / 2, 0x93c5fd, 'y', -1.55, -0.1, -1.05);
+    });
+
+    [3.8, 6.4, 8.6].forEach(ax => {
+      createFrontWallArrow(ax, -1.32, 9.04, 0, 0xfdba74, 'x', 3.4, 10.1, 1.45);
+      createFrontWallArrow(ax, -1.72, 9.04, 0, 0xfdba74, 'x', 3.4, 10.1, 1.45);
+    });
+
+    [-1.42, -0.88, -0.34].forEach(ay => {
+      createFrontWallArrow(5.2, ay, 9.18, Math.PI / 2, 0xF5B800, 'y', -1.55, -0.1, 1.15);
+    });
+
+    const PUFF_TEX = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+      for (let i = 0; i < 7; i++) { const x = 40 + Math.random() * 48, y = 40 + Math.random() * 48, r = 26 + Math.random() * 22, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
+      return new THREE.CanvasTexture(c); })();
+    const steamParticles = [];
+    const particleGeo = new THREE.SphereGeometry(0.28, 10, 10);
+
+    function createSteamEmitter(worldX, worldY, worldZ, maxRise, spread, baseColorHex, count = 24) {
+      for (let i = 0; i < count; i++) {
+        const mat = new THREE.SpriteMaterial({ map: PUFF_TEX, color: baseColorHex, transparent: true, opacity: 0.76, depthWrite: false, rotation: Math.random() * 6.28 });
+        const p = new THREE.Sprite(mat);
+        const progress = i / count;
+        p.position.set(worldX, worldY + progress * maxRise, worldZ);
+        diorama.add(p);
+
+        steamParticles.push({
+          mesh: p,
+          origin: new THREE.Vector3(worldX, worldY, worldZ),
+          progress,
+          speed: 0.24 + Math.random() * 0.14,
+          maxRise,
+          spread,
+          wobbleOffset: Math.random() * Math.PI * 2,
+          type: baseColorHex === 0xcbd5e1 ? 'smoke' : 'steam'
+        });
+      }
+    }
+
+    createSteamEmitter(-12.5, 6.2, -4.4, 3.8, 0.58, 0xf8fafc, 30);
+    createSteamEmitter(12.7, 2.9, -0.3, 1.9, 0.3, 0xf1f5f9, 14);
+    createSteamEmitter(13.85, 2.9, -0.3, 1.9, 0.3, 0xf1f5f9, 14);
+    createSteamEmitter(8.5, 8.9, -5.4, 2.8, 0.5, 0xcbd5e1, 18);
+
+    // =========================================================================
+    // 10. OPTIONAL PROJECTED 3D HTML LABELS
+    // =========================================================================
+    const labelsLayer = document.getElementById('labels-layer');
+    const labelConfigs = [
+      { key: 'thermal', text: 'Unidade de Geração de Vapor', pos: new THREE.Vector3(-11.2, 6.0, -3.6) },
+      { key: 'injector', text: 'Poço Injetor (I-01)', pos: new THREE.Vector3(-6.2, 3.3, 5.4) },
+      { key: 'separation', text: 'Unidade de Separação', pos: new THREE.Vector3(-2.4, 4.9, -3.4) },
+      { key: 'producer', text: 'Poço Produtor (P-01)', pos: new THREE.Vector3(3.6, 3.9, -2.4) },
+      { key: 'flare', text: 'Tocha (Flare)', pos: new THREE.Vector3(10.0, 8.2, -5.4) },
+      { key: 'geothermal', text: 'Energia Geotérmica', pos: new THREE.Vector3(11.8, 5.5, -4.4) },
+      { key: 'minerals', text: 'Minerais Críticos', pos: new THREE.Vector3(12.2, 4.4, -0.3) }
+    ];
+
+    const labelElements = labelConfigs.map(cfg => {
+      const el = document.createElement('div');
+      el.className = 'diorama-label';
+      el.textContent = cfg.text;
+      el.addEventListener('click', () => openInspector(cfg.key));
+      labelsLayer.appendChild(el);
+      return { el, pos: cfg.pos };
+    });
+
+    function updateProjectedLabels() {
+      if (!state.labelsOn) {
+        labelsLayer.style.display = 'none';
+        return;
+      }
+      labelsLayer.style.display = 'block';
+
+      const widthHalf = window.innerWidth / 2;
+      const heightHalf = window.innerHeight / 2;
+
+      labelElements.forEach(item => {
+        const v = item.pos.clone();
+        v.project(camera);
+
+        if (v.z > 1) {
+          item.el.style.display = 'none';
+        } else {
+          item.el.style.display = 'block';
+          const x = (v.x * widthHalf) + widthHalf;
+          const y = -(v.y * heightHalf) + heightHalf;
+          item.el.style.left = `${x}px`;
+          item.el.style.top = `${y}px`;
+        }
+      });
+    }
+
+    // =========================================================================
+    // 11. REAL-TIME 2D TELEMETRY TREND CHART (ISPTEC GOLD & ANTHRACITE)
+    // =========================================================================
+    const chartCanvas = document.getElementById('telemetry-chart');
+    const chartCtx = chartCanvas.getContext('2d');
+    const historyOil = Array(32).fill(1200);
+    const historyPressure = Array(32).fill(152.2);
+
+    function drawTelemetryChart() {
+      const w = chartCanvas.width;
+      const h = chartCanvas.height;
+      chartCtx.clearRect(0, 0, w, h);
+
+      // Subtle horizontal grid lines
+      chartCtx.strokeStyle = '#E2E8F0';
+      chartCtx.lineWidth = 1;
+      [18, 36, 54].forEach(gy => {
+        chartCtx.beginPath();
+        chartCtx.moveTo(0, gy);
+        chartCtx.lineTo(w, gy);
+        chartCtx.stroke();
+      });
+
+      const stepX = w / (historyOil.length - 1);
+
+      // Oil Production Area & Line (#F5B800)
+      chartCtx.beginPath();
+      historyOil.forEach((val, idx) => {
+        const norm = Math.max(0, Math.min(1, val / 1450));
+        const x = idx * stepX;
+        const y = h - 8 - norm * (h - 16);
+        if (idx === 0) chartCtx.moveTo(x, y);
+        else chartCtx.lineTo(x, y);
+      });
+      chartCtx.strokeStyle = '#F5B800';
+      chartCtx.lineWidth = 2.4;
+      chartCtx.stroke();
+
+      // Pressure Line (#1E242B)
+      chartCtx.beginPath();
+      historyPressure.forEach((val, idx) => {
+        const norm = Math.max(0, Math.min(1, (val - 120) / 50));
+        const x = idx * stepX;
+        const y = h - 8 - norm * (h - 16);
+        if (idx === 0) chartCtx.moveTo(x, y);
+        else chartCtx.lineTo(x, y);
+      });
+      chartCtx.strokeStyle = '#1E242B';
+      chartCtx.lineWidth = 1.8;
+      chartCtx.stroke();
+    }
+
+    // =========================================================================
+    // 12. CAMERA PRESETS, WEATHER & SOLAR CYCLE CONTROLS
+    // =========================================================================
+    const CAMERA_VIEWS = {
+      overview:   { pos: [0, 18.5, 29], target: [0, 1.0, 0.5] },
+      reservoir:  { pos: [-0.2, 1.8, 17.5], target: [-0.2, -0.9, 8.8] },
+      thermal:    { pos: [-10.5, 9.2, 11.5], target: [-9.2, 1.5, -1.2] },
+      producer:   { pos: [2.8, 10.5, 13.5], target: [2.4, 1.8, -1.5] },
+      geothermal: { pos: [17.5, 9.2, 10.5], target: [11.5, 1.8, -2.2] }
+    };
+
+    let cameraAnim = null;
+
+    function setCameraView(viewName) {
+      const preset = CAMERA_VIEWS[viewName];
+      if (!preset) return;
+
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        if (btn.dataset.view === viewName) {
+          btn.classList.add('bg-[#F5B800]', 'text-[#1E242B]', 'font-bold', 'shadow-sm');
+          btn.classList.remove('text-slate-700', 'font-semibold');
+        } else {
+          btn.classList.remove('bg-[#F5B800]', 'text-[#1E242B]', 'font-bold', 'shadow-sm');
+          btn.classList.add('text-slate-700', 'font-semibold');
+        }
+      });
+
+      cameraAnim = {
+        startPos: camera.position.clone(),
+        endPos: new THREE.Vector3(...preset.pos),
+        startTarget: controls.target.clone(),
+        endTarget: new THREE.Vector3(...preset.target),
+        t: 0
+      };
+    }
+
+    function updateSunElevation(val) {
+      state.sunElevation = parseFloat(val);
+      const deg = Math.round(state.sunElevation * 85 + 5);
+      document.getElementById('sun-angle-readout').textContent = `${deg}°`;
+
+      const angle = state.sunElevation * Math.PI * 0.45 + 0.08;
+      const dist = 115;
+      const sunX = -45 + (1 - state.sunElevation) * 35;
+      const sunY = Math.sin(angle) * dist;
+      const sunZ = -Math.cos(angle) * dist * 0.75;
+
+      sunGroup.position.set(sunX, sunY, sunZ);
+      dirLight.position.set(sunX * 0.35, Math.max(sunY * 0.45, 8), sunZ * 0.35 + 24);
+    }
+
+    function applyEnvironmentLighting() {
+      const w = state.weatherMode;
+      const s = state.skyMode;
+
+      const isRaining = (w === 'rain' || w === 'storm');
+      rainLines.visible = isRaining;
+      rainMat.opacity = (w === 'storm') ? 0.78 : 0.48;
+
+      // Wet asphalt specular reflection during rain
+      roadMat.roughness = isRaining ? 0.16 : 0.82;
+      roadMat.metalness = isRaining ? 0.42 : 0.08;
+
+      if (s === 'day') {
+        if (w === 'clear') {
+          updateSkyTexture('#0284c7', '#7dd3fc', '#e0f2fe');
+          scene.fog.color.setHex(0xbae6fd);
+          scene.fog.density = 0.0042;
+          ambientLight.intensity = 0.72;
+          dirLight.intensity = 1.25;
+          dirLight.color.setHex(0xfffbeb);
+          cloudMat.color.setHex(0xffffff);
+          sunGroup.visible = true;
+        } else if (w === 'cloudy') {
+          updateSkyTexture('#475569', '#94a3b8', '#cbd5e1');
+          scene.fog.color.setHex(0x94a3b8);
+          scene.fog.density = 0.0068;
+          ambientLight.intensity = 0.58;
+          dirLight.intensity = 0.65;
+          cloudMat.color.setHex(0xcbd5e1);
+          sunGroup.visible = false;
+        } else if (w === 'rain') {
+          updateSkyTexture('#334155', '#64748b', '#94a3b8');
+          scene.fog.color.setHex(0x64748b);
+          scene.fog.density = 0.0095;
+          ambientLight.intensity = 0.45;
+          dirLight.intensity = 0.42;
+          cloudMat.color.setHex(0x64748b);
+          sunGroup.visible = false;
+        } else {
+          updateSkyTexture('#0f172a', '#1e293b', '#334155');
+          scene.fog.color.setHex(0x1e293b);
+          scene.fog.density = 0.013;
+          ambientLight.intensity = 0.32;
+          dirLight.intensity = 0.25;
+          cloudMat.color.setHex(0x334155);
+          sunGroup.visible = false;
+        }
+        starField.material.opacity = 0;
+      } else if (s === 'sunset') {
+        updateSkyTexture('#1e1b4b', '#ea580c', '#fde047');
+        scene.fog.color.setHex(isRaining ? 0x475569 : 0xfb923c);
+        scene.fog.density = isRaining ? 0.0095 : 0.0052;
+        ambientLight.intensity = isRaining ? 0.35 : 0.48;
+        dirLight.color.setHex(0xf97316);
+        dirLight.intensity = isRaining ? 0.35 : 1.15;
+        sunGroup.visible = !isRaining;
+        starField.material.opacity = 0.2;
+      } else {
+        updateSkyTexture('#020617', '#0f172a', '#1E242B');
+        scene.fog.color.setHex(0x090d16);
+        scene.fog.density = isRaining ? 0.011 : 0.0055;
+        ambientLight.intensity = 0.22;
+        dirLight.color.setHex(0x93c5fd);
+        dirLight.intensity = 0.28;
+        cloudMat.color.setHex(0x1e293b);
+        sunGroup.visible = !isRaining;
+        starField.material.opacity = isRaining ? 0 : 0.9;
+      }
+      updateSystemState();
+    }
+
+    function setWeatherPreset(mode) {
+      state.weatherMode = mode;
+      document.querySelectorAll('.weather-btn').forEach(b => {
+        if (b.dataset.weather === mode) {
+          b.className = 'weather-btn flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md text-[11px] font-bold bg-[#F5B800] text-[#1E242B] border border-[#1E242B]';
+        } else {
+          b.className = 'weather-btn flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-md text-[11px] font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50';
+        }
+      });
+      applyEnvironmentLighting();
+    }
+
+    function setSkyPreset(mode) {
+      state.skyMode = mode;
+      document.querySelectorAll('.sky-btn').forEach(b => {
+        if (b.dataset.sky === mode) {
+          b.className = 'sky-btn py-1 rounded text-[11px] font-bold bg-[#F5B800] text-[#1E242B] border border-[#1E242B]';
+        } else {
+          b.className = 'sky-btn py-1 rounded text-[11px] font-semibold bg-white text-slate-700 border border-slate-300';
+        }
+      });
+
+      if (mode === 'sunset') {
+        document.getElementById('slider-sun').value = 0.16;
+        updateSunElevation(0.16);
+      } else if (mode === 'day') {
+        document.getElementById('slider-sun').value = 0.78;
+        updateSunElevation(0.78);
+      }
+      applyEnvironmentLighting();
+    }
+
+    function updateSystemState() {
+      state.flareOn = document.getElementById('chk-flare').checked;
+      state.flareIntensity = parseFloat(document.getElementById('slider-flare').value);
+      state.steamOn = document.getElementById('chk-steam').checked;
+      state.steamDensity = parseFloat(document.getElementById('slider-steam').value);
+      state.wellsOn = document.getElementById('chk-wells').checked;
+      state.lightsOn = document.getElementById('chk-lights').checked;
+      state.operationsOn = document.getElementById('chk-operations').checked;
+      state.labelsOn = document.getElementById('chk-labels').checked;
+      state.autoRotate = document.getElementById('chk-autorotate').checked;
+
+      controls.autoRotate = state.autoRotate;
+      controls.autoRotateSpeed = 0.9;
+
+      flameGroup.visible = state.flareOn;
+      if (!state.flareOn) {
+        flarePointLight.intensity = 0;
+      }
+
+      const boost = (state.skyMode === 'night' || state.weatherMode === 'storm') ? 2.4 : 1.0;
+      industrialLeds.forEach(item => {
+        item.mesh.material.emissiveIntensity = state.lightsOn ? 1.8 * boost : 0.05;
+      });
+      industrialPointLights.forEach(item => {
+        item.light.intensity = state.lightsOn ? item.defaultIntensity * boost : 0;
+      });
+
+      animatedArrows.forEach(a => {
+        a.mesh.visible = state.wellsOn;
+      });
+    }
+
+    function toggleControlPanel() {
+      const body = document.getElementById('control-panel-body');
+      const btn = document.getElementById('toggle-panel-btn');
+      if (body.style.display === 'none') {
+        body.style.display = 'block';
+        btn.textContent = 'Minimizar';
+      } else {
+        body.style.display = 'none';
+        btn.textContent = 'Expandir';
+      }
+    }
+
+    function openInspector(unitKey) {
+      const info = UNIT_INFO[unitKey];
+      if (!info) return;
+      document.getElementById('unit-quick-select').value = unitKey;
+      document.getElementById('inspector-title').textContent = info.title;
+      document.getElementById('inspector-desc').textContent = info.desc;
+
+      const metricsEl = document.getElementById('inspector-metrics');
+      metricsEl.innerHTML = info.metrics
+        .map(m => `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200">${m}</span>`)
+        .join('');
+    }
+
+    // Raycaster for clicking 3D units directly
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist > 6) return;
+
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+
+      const intersects = raycaster.intersectObjects(interactiveTargets, false);
+      if (intersects.length > 0) {
+        const key = intersects[0].object.userData.unitKey;
+        if (key) openInspector(key);
+      }
+    });
+
+    // =========================================================================
+    // 13. MAIN ANIMATION LOOP
+    // =========================================================================
+    const clock = new THREE.Clock();
+    let telemetryTimer = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const dt = Math.min(clock.getDelta(), 0.05);
+      state.time += dt;
+
+      if (cameraAnim) {
+        cameraAnim.t += dt * 2.2;
+        const ease = 1 - Math.pow(1 - Math.min(cameraAnim.t, 1), 3);
+        camera.position.lerpVectors(cameraAnim.startPos, cameraAnim.endPos, ease);
+        controls.target.lerpVectors(cameraAnim.startTarget, cameraAnim.endTarget, ease);
+        if (cameraAnim.t >= 1) cameraAnim = null;
+      }
+
+      // 1. Drift Horizon Clouds
+      const cloudSpeedMult = (state.weatherMode === 'storm') ? 2.4 : 1.0;
+      clouds.forEach(c => {
+        c.group.position.x += dt * c.speed * cloudSpeedMult;
+        if (c.group.position.x > 95) c.group.position.x = -95;
+      });
+
+      // 2. Animate 3D Rain Streaks
+      if (rainLines.visible) {
+        const posAttr = rainGeo.attributes.position;
+        const arr = posAttr.array;
+        const fallSpeed = (state.weatherMode === 'storm') ? 34 : 22;
+        const windX = (state.weatherMode === 'storm') ? -5.5 : -2.2;
+        for (let i = 0; i < rainCount; i++) {
+          arr[i * 6 + 0] += windX * dt;
+          arr[i * 6 + 1] -= fallSpeed * dt;
+          arr[i * 6 + 3] += windX * dt;
+          arr[i * 6 + 4] -= fallSpeed * dt;
+          if (arr[i * 6 + 1] < -2.2) {
+            const rx = (Math.random() - 0.5) * 68;
+            const ry = 32 + Math.random() * 4;
+            const rz = (Math.random() - 0.5) * 52;
+            const len = 0.75 + Math.random() * 0.45;
+            arr[i * 6 + 0] = rx;
+            arr[i * 6 + 1] = ry;
+            arr[i * 6 + 2] = rz;
+            arr[i * 6 + 3] = rx - 0.14;
+            arr[i * 6 + 4] = ry - len;
+            arr[i * 6 + 5] = rz + 0.06;
+          }
+        }
+        posAttr.needsUpdate = true;
+      }
+
+      // 3. Animate Flare Flame & Flickering Light
+      if (state.flareOn) {
+        const flicker = Math.sin(state.time * 24) * 0.12 + Math.cos(state.time * 37) * 0.08;
+        const scaleY = state.flareIntensity * (1 + flicker);
+        const scaleXZ = (0.85 + state.flareIntensity * 0.25) * (1 - flicker * 0.4);
+        flameGroup.scale.set(scaleXZ, scaleY, scaleXZ);
+        flameGroup.rotation.y += dt * 3.5;
+
+        const nightBoost = (state.skyMode === 'night' || state.weatherMode === 'storm') ? 2.5 : 1.1;
+        flarePointLight.intensity = (2.1 + flicker * 1.4) * state.flareIntensity * nightBoost;
+      }
+
+      // 4. Animate Steam & Smoke Particles
+      steamParticles.forEach(p => {
+        const active = (p.type === 'smoke') ? state.flareOn : state.steamOn;
+        p.mesh.visible = active;
+        if (!active) return;
+
+        p.progress += dt * p.speed;
+        if (p.progress >= 1) p.progress = 0;
+
+        const y = p.origin.y + p.progress * p.maxRise;
+        const driftX = Math.sin(state.time * 1.8 + p.wobbleOffset + p.progress * 3) * p.spread * p.progress;
+        const driftZ = Math.cos(state.time * 1.5 + p.wobbleOffset) * p.spread * p.progress;
+
+        p.mesh.position.set(p.origin.x + driftX, y, p.origin.z + driftZ);
+        const densityScale = (p.type === 'steam') ? state.steamDensity : 1.0;
+        const s = (0.9 + p.progress * 3.2) * densityScale;
+        p.mesh.scale.set(s, s * 1.15, s);
+        p.mesh.material.opacity = (1 - p.progress) * 0.68 * Math.min(densityScale, 1.2);
+      });
+
+      // 5. Animate Moving Tanker Trucks along Platform Avenues
+      if (state.operationsOn) {
+        movingVehicles.forEach(v => {
+          if (v.pauseTimer > 0) {
+            v.pauseTimer -= dt;
+            return;
+          }
+          const prevX = v.x;
+          v.x += v.dir * v.speed * dt;
+
+          // Brief loading stop at station
+          if ((v.dir > 0 && prevX < v.stopX && v.x >= v.stopX) ||
+              (v.dir < 0 && prevX > v.stopX && v.x <= v.stopX)) {
+            v.pauseTimer = 2.2;
+          }
+
+          if (v.dir > 0 && v.x > 14.5) v.x = -14.5;
+          if (v.dir < 0 && v.x < -14.5) v.x = 14.5;
+
+          v.mesh.position.x = v.x;
+          v.wheels.forEach(w => {
+            w.rotation.y -= v.dir * v.speed * dt * 3.2;
+          });
+        });
+
+        // 6. Animate Articulated Field Engineers (Walking & Operating Valves)
+        fieldOperators.forEach(op => {
+          const t = state.time * op.speed * 4.5 + op.phase;
+          if (op.mode === 'walk') {
+            const offset = Math.sin(state.time * op.speed + op.phase) * op.range;
+            const cosDir = Math.cos(state.time * op.speed + op.phase);
+            op.root.position.x = op.origin.x + offset;
+            op.root.rotation.y = cosDir >= 0 ? Math.PI / 2 : -Math.PI / 2;
+
+            const stride = Math.sin(t * 1.8) * 0.45;
+            op.legL.rotation.x = stride;
+            op.legR.rotation.x = -stride;
+            op.armL.rotation.x = -stride * 0.7;
+            op.armR.rotation.x = stride * 0.7;
+          } else {
+            // Operating valves / inspecting gauge
+            op.armR.rotation.x = -1.1 + Math.sin(t * 1.4) * 0.35;
+            op.armL.rotation.x = -0.4 + Math.cos(t * 1.1) * 0.15;
+          }
+        });
+      }
+
+      // 7. Animate Pumpjack (Poço Produtor P-01) & Flush Subterranean Arrows
+      if (state.wellsOn) {
+        const pumpAngle = Math.sin(state.time * 2.8) * 0.26;
+        walkingBeamGroup.rotation.z = pumpAngle;
+        crankWheel.rotation.z -= dt * 2.8;
+        polishedRod.position.y = 1.0 + Math.sin(state.time * 2.8) * 0.35;
+
+        animatedArrows.forEach(a => {
+          if (a.axis === 'x') {
+            a.mesh.position.x += dt * a.speed;
+            if (a.mesh.position.x > a.maxVal) a.mesh.position.x = a.minVal;
+          } else if (a.axis === 'y') {
+            a.mesh.position.y += dt * a.speed;
+            if (a.speed > 0 && a.mesh.position.y > a.maxVal) a.mesh.position.y = a.minVal;
+            if (a.speed < 0 && a.mesh.position.y < a.minVal) a.mesh.position.y = a.maxVal;
+          }
+        });
+      }
+
+      // 8. Live SCADA Telemetry & Trend Chart Update
+      telemetryTimer += dt;
+      if (telemetryTimer >= 0.75) {
+        telemetryTimer = 0;
+        const baseP = state.wellsOn ? 152.2 : 136.5;
+        const baseT = state.steamOn ? (342.4 * state.steamDensity * 0.3 + 240) : 145.0;
+        const baseOil = state.wellsOn ? Math.round(1200 * (state.steamOn ? (0.85 + state.steamDensity * 0.15) : 0.62)) : 0;
+        const baseWater = state.wellsOn ? 180 : 0;
+        const baseGeo = state.steamOn ? 4.82 : 2.15;
+        const baseMin = state.wellsOn ? 42.6 : 11.4;
+
+        const pVal = parseFloat((baseP + (Math.random() - 0.5) * 0.8).toFixed(1));
+        const tVal = (baseT + (Math.random() - 0.5) * 1.2).toFixed(1);
+        const oVal = state.wellsOn ? Math.round(baseOil + (Math.random() - 0.5) * 16) : 0;
+        const wVal = state.wellsOn ? Math.round(baseWater + (Math.random() - 0.5) * 6) : 0;
+        const gVal = (baseGeo + (Math.random() - 0.5) * 0.08).toFixed(2);
+        const mVal = (baseMin + (Math.random() - 0.5) * 0.5).toFixed(1);
+
+        document.getElementById('tel-pressure').textContent = `${pVal.toFixed(1)} bar`;
+        document.getElementById('tel-temp').textContent = `${tVal} °C`;
+        document.getElementById('tel-oil').textContent = `${oVal} bpd`;
+        document.getElementById('tel-water').textContent = `${wVal} bpd`;
+        document.getElementById('tel-geo').textContent = `${gVal} MW`;
+        document.getElementById('tel-minerals').textContent = `${mVal} kg/h`;
+
+        historyOil.push(oVal);
+        historyOil.shift();
+        historyPressure.push(pVal);
+        historyPressure.shift();
+        drawTelemetryChart();
+      }
+
+      controls.update();
+      updateProjectedLabels();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    window.onload = () => {
+      setWeatherPreset('clear');
+      setSkyPreset('day');
+      updateSystemState();
+      drawTelemetryChart();
+      animate();
+    };
+  </script>
+<script>
+(function(){try{
+const T=THREE,D=diorama,rnd=Math.random,PI=Math.PI;
+const aniso=renderer.capabilities.getMaxAnisotropy();
+const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
+const tx=(c,rx=1,ry=1)=>{const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=aniso;return t};
+const spk=(g,w,h,n,cols,s)=>{for(let i=0;i<n;i++){g.fillStyle=cols[(rnd()*cols.length)|0];g.fillRect(rnd()*w,rnd()*h,s*(.5+rnd()),s*(.5+rnd()))}};
+const std=o=>new T.MeshStandardMaterial(o);
+const mk=(p,g,m,pos,rot,sh=true)=>{const e=new T.Mesh(g,m);if(pos)e.position.set(...pos);if(rot)e.rotation.set(...rot);e.castShadow=sh;e.receiveShadow=true;p.add(e);return e};
+
+/* ---------- procedural PBR textures ---------- */
+const concT=tx(cv(256,256,(g,w,h)=>{g.fillStyle='#9aa3ad';g.fillRect(0,0,w,h);spk(g,w,h,9000,['rgba(255,255,255,.08)','rgba(0,0,0,.13)','rgba(70,55,40,.08)'],2);for(let i=0;i<6;i++){const x=rnd()*w,y=rnd()*h,r=20+rnd()*40,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(40,35,30,.18)');gr.addColorStop(1,'rgba(40,35,30,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=3;g.strokeRect(0,0,w,h)}),1.5,1.5);
+const brT=tx(cv(256,256,(g,w,h)=>{g.fillStyle='#d3dae1';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=rnd()<.5?'rgba(255,255,255,.12)':'rgba(30,40,50,.10)';g.fillRect(rnd()*w,rnd()*h,30+rnd()*120,1)}}));
+const grT=tx(cv(128,128,(g,w,h)=>{g.fillStyle='#6b7682';g.fillRect(0,0,w,h);g.fillStyle='#1b2128';for(let y=0;y<h;y+=8)for(let x=0;x<w;x+=8)g.fillRect(x+1,y+1,6,6)}),8,8);
+const grassT=tx(cv(256,256,(g,w,h)=>{g.fillStyle='#3f9a3f';g.fillRect(0,0,w,h);spk(g,w,h,12000,['#2f7d32','#4fae48','#5fbf55','#377a35'],3)}),10,6);
+const dialT=new T.CanvasTexture(cv(64,64,(g)=>{g.fillStyle='#f8fafc';g.beginPath();g.arc(32,32,30,0,7);g.fill();g.strokeStyle='#1e242b';g.lineWidth=2;for(let i=0;i<9;i++){const a=PI*.75+i*PI*1.5/8;g.beginPath();g.moveTo(32+22*Math.cos(a),32+22*Math.sin(a));g.lineTo(32+27*Math.cos(a),32+27*Math.sin(a));g.stroke()}g.strokeStyle='#dc2626';g.lineWidth=3;g.beginPath();g.moveTo(32,32);g.lineTo(46,20);g.stroke()}));
+const glowT=new T.CanvasTexture(cv(64,64,(g)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.3,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}));
+const cloudT=new T.CanvasTexture(cv(128,128,(g)=>{for(let i=0;i<9;i++){const x=34+rnd()*60,y=40+rnd()*48,r=22+rnd()*20,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128)}}));
+const flameT=new T.CanvasTexture(cv(64,128,(g)=>{g.translate(32,96);g.scale(.62,1.5);const r=g.createRadialGradient(0,0,2,0,0,48);r.addColorStop(0,'rgba(255,255,225,1)');r.addColorStop(.3,'rgba(255,200,50,.95)');r.addColorStop(.65,'rgba(255,90,10,.55)');r.addColorStop(1,'rgba(255,60,0,0)');g.fillStyle=r;g.fillRect(-60,-90,120,180)}));
+const dotsT=c=>{const t=tx(cv(64,8,(g)=>{g.fillStyle='#000';g.fillRect(0,0,64,8);const r=g.createLinearGradient(0,0,22,0);r.addColorStop(0,'#000');r.addColorStop(1,c);g.fillStyle=r;g.fillRect(0,1,22,6)}));return t};
+const glowM=c=>new T.SpriteMaterial({map:glowT,color:c,blending:T.AdditiveBlending,transparent:true,depthWrite:false,fog:false});
+
+/* ---------- material upgrades ---------- */
+matConcrete.map=matConcrete.bumpMap=concT;matConcrete.bumpScale=1.2;matConcrete.color.setHex(0xc4ccd6);
+[matSteel,matSilverTank].forEach(m=>{m.map=m.bumpMap=brT;m.bumpScale=.6});
+const matGrate=matSteel.clone();matGrate.map=matGrate.bumpMap=grT;matGrate.color.setHex(0xaab4be);matGrate.roughness=.5;
+[thermalDeck1,thermalDeck2,sepDeck,geoDeck].forEach(d=>d.material=matGrate);
+matGreenGrass.map=matGreenGrass.bumpMap=grassT;matGreenGrass.bumpScale=1.5;matGreenGrass.color.setHex(0xffffff);
+groundMat.bumpMap=groundMat.map;groundMat.bumpScale=1.5;roadMat.bumpMap=roadMat.map;roadMat.bumpScale=.7;
+matCardboard.bumpMap=matCardboard.map;matCardboard.bumpScale=1;
+{const w=matFrontGeoWall.map,g=w.image.getContext('2d');for(let i=0;i<70000;i++){g.fillStyle=rnd()<.5?'rgba(255,235,200,.10)':'rgba(0,0,0,.16)';const s=1+rnd()*2.2;g.fillRect(rnd()*2048,rnd()*512,s,s)}w.anisotropy=aniso;w.needsUpdate=true;matFrontGeoWall.bumpMap=w;matFrontGeoWall.bumpScale=1.2}
+renderer.toneMappingExposure=1.06;hemiLight.intensity=.3;
+dirLight.shadow.normalBias=.03;dirLight.shadow.bias=-.0003;
+
+/* ---------- ground details: slabs, kerbs, flare foundation ---------- */
+const slabM=std({map:concT,bumpMap:concT,bumpScale:1,color:0xd5dbe2,roughness:.9});
+[[-11.2,-3.6,6.6,5.6],[-2.4,-3.4,7,5.6],[11.8,-4.4,5.4,4.8],[12.2,-0.3,5.6,2.6]].forEach(([x,z,w,d])=>mk(D,new T.BoxGeometry(w,.07,d),slabM,[x,.035,z],null,false));
+mk(D,new T.CylinderGeometry(.9,1,.2,24),slabM,[8.5,.1,-5.4]);
+const kerbM=std({color:0xcfd6dd,roughness:.8});[1,3.4].forEach(z=>mk(D,new T.BoxGeometry(31.9,.12,.1),kerbM,[0,.06,z]));
+
+/* ---------- equipment detail ---------- */
+const matDark=std({color:0x2b323a,metalness:.6,roughness:.5}),dialM=std({map:dialT,roughness:.3});
+const flange=(p,x,y,z,r,rot)=>mk(p,new T.CylinderGeometry(r*1.8,r*1.8,.04,16),matDark,[x,y,z],rot);
+const gauge=(p,x,y,z)=>{mk(p,new T.CircleGeometry(.13,20),dialM,[x,y,z],null,false);mk(p,new T.TorusGeometry(.13,.02,8,20),matDark,[x,y,z],null,false)};
+function hTank(p,cx,cy,cz,len,r){
+ [-.38,-.13,.13,.38].forEach(f=>mk(p,new T.TorusGeometry(r+.012,.02,8,48),matSilverTank,[cx+f*len,cy,cz],[0,PI/2,0]));
+ [-.3,.3].forEach(f=>mk(p,new T.BoxGeometry(.26,r*.9,r*1.5),matDark,[cx+f*len,cy-r*.8,cz]));
+ mk(p,new T.CylinderGeometry(.17,.17,.14,16),matSilverTank,[cx+len*.12,cy+r+.06,cz]);
+ mk(p,new T.CylinderGeometry(.23,.23,.04,16),matDark,[cx+len*.12,cy+r+.14,cz]);
+ [-.28,.3].forEach(f=>{mk(p,new T.CylinderGeometry(.07,.07,.3,12),matSilverTank,[cx+f*len,cy+r+.12,cz]);flange(p,cx+f*len,cy+r+.27,cz,.07)});
+ gauge(p,cx-len*.2,cy+r*.15,cz+r+.015);}
+function ladder(p,x,z,y0,h){for(let i=0;i<2;i++)mk(p,new T.BoxGeometry(.03,h,.03),matYellowRail,[x+(i?.1:-.1),y0+h/2,z],null,false);for(let y=.15;y<h;y+=.16)mk(p,new T.BoxGeometry(.2,.02,.02),matYellowRail,[x,y0+y,z],null,false)}
+function vTank(p,cx,cy,cz,h,r,lad){[.2,.5,.8].forEach(f=>mk(p,new T.TorusGeometry(r+.012,.02,8,40),matSilverTank,[cx,cy-h/2+f*h,cz],[PI/2,0,0]));mk(p,new T.CylinderGeometry(.06,.06,.25,10),matSilverTank,[cx,cy+h/2+(r<.5?.26:.2),cz]);if(lad)ladder(p,cx,cz+r+.06,cy-h/2,h)}
+[capL,capR,sepCapL,sepCapR].forEach(c=>c.scale.x=.55);
+hTank(boilerGroup,0,0,0,3.6,.75);hTank(sepUnit,-.6,2.25,.2,3.5,.68);
+vTank(sepUnit,2.1,2.7,-.4,2.6,.42,true);vTank(sepUnit,2.1,2.45,.9,2.1,.32,false);
+[-1.25,0,1.25].forEach((sx,i)=>vTank(geoUnit,sx,2.45,i%2?.35:-.3,2.2,.52,i==1));
+ladder(thermalUnit,-1.3,-.3,1.4,4.8);mk(thermalUnit,new T.CylinderGeometry(.5,.38,.12,20),matDark,[-1.3,6.24,-.8]);
+{const g=christmasTreeGroup,bm=g.children[0].material;mk(g,new T.CylinderGeometry(.3,.3,.06,16),matDark,[0,.4,0]);mk(g,new T.CylinderGeometry(.27,.27,.06,16),matDark,[0,1.6,0]);gauge(g,0,.95,.3);[-.45,.45].forEach(x=>mk(g,new T.BoxGeometry(.22,.22,.22),bm,[x,1.25,0]));[-.75,.75].forEach(x=>flange(g,x,1.25,0,.14,[0,0,PI/2]))}
+mk(crankWheel,new T.BoxGeometry(.36,.34,.55),matBlackPump,[-.3,0,0]);mk(crankWheel,new T.CylinderGeometry(.06,.06,.5,10),matSteel,[.4,0,0]);
+const pitman=mk(producerUnit,new T.CylinderGeometry(.04,.04,1,8),matSteel,[0,1,.52]);
+mk(producerUnit,new T.CylinderGeometry(.16,.16,.35,12),matSteel,[1.65,.3,.3]);mk(producerUnit,new T.CylinderGeometry(.07,.07,.5,10),matSteel,[1.65,.42,.3],[0,0,PI/2]);
+addStatusLed(flareUnit,.42,flareHeight-.25,0,0xef4444,false);
+const fans=[];[.5,1.65].forEach(x=>{const f=new T.Group();f.position.set(x,2.7,0);[0,PI/2].forEach(r=>mk(f,new T.BoxGeometry(.58,.015,.08),matDark,[0,0,0],[0,r,0],false));mk(f,new T.CylinderGeometry(.06,.06,.06,10),matDark,[0,0,0],null,false);minUnit.add(f);fans.push(f)});
+
+/* ---------- pipe network with animated flow ---------- */
+const V=(x,y,z)=>new T.Vector3(x,y,z),pipes=[];
+function rpath(pts,rad){const P=new T.CurvePath();let prev=pts[0];for(let i=1;i<pts.length-1;i++){const p=pts[i],d1=p.clone().sub(pts[i-1]),d2=pts[i+1].clone().sub(p),r=Math.min(rad,d1.length()/2,d2.length()/2),s=p.clone().sub(d1.normalize().multiplyScalar(r)),e=p.clone().add(d2.normalize().multiplyScalar(r));P.add(new T.LineCurve3(prev,s));P.add(new T.QuadraticBezierCurve3(s,p,e));prev=e}P.add(new T.LineCurve3(prev,pts[pts.length-1]));return P}
+function pipe(pts,r,col,dot,get){const P=rpath(pts,.3),L=P.getLength(),t=dotsT(dot);t.repeat.x=L/.9;const m=std({color:col,metalness:.6,roughness:.35,emissive:0xffffff,emissiveMap:t,emissiveIntensity:1.4});mk(D,new T.TubeGeometry(P,Math.ceil(L*14),r,12,false),m);
+ for(let i=1;i<Math.floor(L/1.8);i++){const u=i*1.8/L,p=P.getPointAt(u),tg=P.getTangentAt(u),f=mk(D,new T.CylinderGeometry(r*1.9,r*1.9,.05,16),matDark,[p.x,p.y,p.z]);f.quaternion.setFromUnitVectors(V(0,1,0),tg)}
+ pipes.push({t,m,get})}
+pipe([V(-9.2,2.39,-3.2),V(-7.6,2.39,-3.2),V(-7.6,3.1,-3.2),V(-7.6,3.1,5.4),V(-7.6,1.29,5.4),V(-7.05,1.29,5.4)],.09,0xcbd5e1,'#e0f2fe',()=>state.steamOn?state.steamDensity:0);
+pipe([V(5.25,.2,-2.1),V(5.25,.2,0),V(1.3,.2,0),V(1.3,2.3,0),V(1.3,2.3,-3.2),V(-.57,2.3,-3.2)],.09,0x1f2937,'#ffb300',()=>state.wellsOn?1:0);
+pipe([V(-.3,4.04,-3.8),V(-.3,5.2,-3.8),V(7,5.2,-3.8),V(7,5.2,-5.4),V(8.36,5.2,-5.4)],.07,0x7f1d1d,'#ff8a3d',()=>state.flareOn?state.flareIntensity:0);
+const postM=matSteel;[.5,3.9].forEach(z=>{mk(D,new T.BoxGeometry(.14,3.1,.14),postM,[-7.6,1.55,z]);mk(D,new T.BoxGeometry(.5,.08,.14),postM,[-7.6,3,z])});
+
+/* ---------- lighting: poles, glows ---------- */
+const lamps=[],poleM=std({color:0x3a434d,metalness:.6,roughness:.45});
+[-13.2,-9.6,-4,.6,4.6,9].forEach(x=>{const g=new T.Group();g.position.set(x,.04,.55);D.add(g);mk(g,new T.CylinderGeometry(.035,.055,2.4,10),poleM,[0,1.2,0]);mk(g,new T.BoxGeometry(.05,.05,.55),poleM,[0,2.4,.25]);const hm=std({color:0x222222,emissive:0xffd89a,emissiveIntensity:.15});mk(g,new T.BoxGeometry(.22,.05,.14),hm,[0,2.36,.52],null,false);const gl=new T.Sprite(glowM(0xffd9a0));gl.scale.set(1.1,1.1,1);gl.position.set(0,2.3,.52);g.add(gl);const pool=new T.Mesh(new T.PlaneGeometry(3.4,3.4),new T.MeshBasicMaterial({map:glowT,color:0xffcf8a,blending:T.AdditiveBlending,transparent:true,depthWrite:false,fog:false,opacity:0}));pool.rotation.x=-PI/2;pool.position.set(0,.06,.52);g.add(pool);lamps.push({hm,gl,pool})});
+const heads=[];[parkedTruck,activeTruck1,activeTruck2].forEach(t=>[.35,-.35].forEach(z=>{const s=new T.Sprite(glowM(0xfff1b8));s.scale.set(.8,.8,1);s.position.set(1.62,.52,z);t.group.add(s);heads.push(s)}));
+const leds=industrialLeds.map(l=>{const s=new T.Sprite(glowM(l.baseColor));s.scale.set(.8,.8,1);l.mesh.add(s);return{s,red:l.baseColor.r>.8&&l.baseColor.g<.4}});
+
+/* ---------- sky: sprite clouds + sun glow ---------- */
+const cloudSM=new T.SpriteMaterial({map:cloudT,transparent:true,opacity:.85,depthWrite:false,fog:false});
+clouds.forEach(c=>{c.group.children.forEach(m=>m.visible=false);for(let i=0;i<9;i++){const s=new T.Sprite(cloudSM);s.position.set((rnd()-.5)*9,(rnd()-.4)*1.8,(rnd()-.5)*3);const k=5+rnd()*3;s.scale.set(k,k*.7,1);c.group.add(s)}});
+sunHalo.visible=false;const sunG=new T.Sprite(glowM(0xfff0b0));sunG.scale.set(70,70,1);sunGroup.add(sunG);
+
+/* ---------- flame ---------- */
+outerFlame.visible=innerFlame.visible=false;
+const flames=[0,1,2].map(i=>{const s=new T.Sprite(new T.SpriteMaterial({map:flameT,blending:T.AdditiveBlending,transparent:true,depthWrite:false,fog:false,opacity:.9}));s.center.set(.5,.08);s.userData.b=[.95-.2*i,2-.35*i];flameGroup.add(s);return s});
+const fGlow=new T.Sprite(glowM(0xff7a1a));fGlow.scale.set(7,7,1);fGlow.position.y=.8;flameGroup.add(fGlow);
+
+/* ---------- reservoir glow (injection / thermal / combustion zones) ---------- */
+const rGlow=[[-7.2,7.2,0x38bdf8,.22],[-.2,7,0xfacc15,.12],[6.95,7.6,0xff6a1a,.4]].map(([x,w,c,o])=>{const m=new T.Mesh(new T.PlaneGeometry(w,1.3),new T.MeshBasicMaterial({map:glowT,color:c,blending:T.AdditiveBlending,transparent:true,depthWrite:false,fog:false,opacity:o}));m.position.set(x,-1.35,9.012);D.add(m);return{m,o}});
+
+/* ---------- environment reflections (PMREM from live sky) ---------- */
+const pm=new T.PMREMGenerator(renderer),envS=new T.Scene();let envRT=null;
+envS.add(new T.Mesh(new T.SphereGeometry(50,32,24),new T.MeshBasicMaterial({map:skyTexture,side:T.BackSide})));
+const envG=new T.Mesh(new T.CircleGeometry(90,32),new T.MeshBasicMaterial({color:0x5b6b47}));envG.rotation.x=-PI/2;envG.position.y=-8;envS.add(envG);
+const envSun=new T.Mesh(new T.SphereGeometry(4,12,12),new T.MeshBasicMaterial({color:0xffffff}));envS.add(envSun);
+function refreshEnv(){try{const s=state.skyMode;envG.material.color.setHex(s==='night'?0x0a0d12:s==='sunset'?0x3a2f28:0x5b6b47);envSun.visible=sunGroup.visible;envSun.position.copy(sunGroup.position).normalize().multiplyScalar(40);if(s==='night')envSun.material.color.setRGB(.8,.9,1.2);else if(s==='sunset')envSun.material.color.setRGB(6,2.6,.8);else envSun.material.color.setRGB(6,5.4,4);if(envRT)envRT.dispose();envRT=pm.fromScene(envS,.02,.1,100);scene.environment=envRT.texture}catch(e){}}
+const _ael=window.applyEnvironmentLighting;window.applyEnvironmentLighting=function(){_ael();ambientLight.intensity*=.65;refreshEnv()};
+const _use=window.updateSunElevation;let envT;window.updateSunElevation=function(v){_use(v);clearTimeout(envT);envT=setTimeout(refreshEnv,150)};
+scene.traverse(o=>{const m=o.material;if(m&&m.isMeshStandardMaterial&&!m.userData.t){m.userData.t=1;m.envMapIntensity=m.metalness>.3?1.25:.35}});
+
+/* ---------- quality presets + FPS ---------- */
+const dpr=window.devicePixelRatio||1,QS={high:{pr:Math.min(dpr,2),sh:4096},med:{pr:Math.min(dpr,1.5),sh:2048},low:{pr:1,sh:1024}},QN={high:'Alta',med:'Média',low:'Económica'},QO=['high','med','low'];
+let autoQ=true;
+function setQ(k){const q=QS[k];renderer.setPixelRatio(q.pr);renderer.setSize(innerWidth,innerHeight);dirLight.shadow.mapSize.set(q.sh,q.sh);if(dirLight.shadow.map){dirLight.shadow.map.dispose();dirLight.shadow.map=null}document.querySelectorAll('.q-btn').forEach(b=>{const on=b.dataset.q===k;b.className='q-btn py-1 rounded text-[11px] border '+(on?'font-bold bg-[#F5B800] text-[#1E242B] border-[#1E242B]':'font-semibold bg-white text-slate-700 border-slate-300')});setQ.cur=k}
+const sec=document.createElement('div');sec.className='bg-[#F4F6F9] p-3 rounded-lg border border-slate-200 space-y-2';
+sec.innerHTML='<div class="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-[#1E242B]"><span>Qualidade Gráfica</span><span id="fps-readout" class="font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200">-- FPS</span></div><div class="grid grid-cols-3 gap-1">'+QO.map(k=>'<button class="q-btn" data-q="'+k+'">'+QN[k]+'</button>').join('')+'</div><p class="text-[10px] text-slate-500 leading-snug">Materiais PBR, reflexos ambientais, sombras suaves e brilho de sinalização. Ajuste automático se o FPS cair.</p>';
+document.getElementById('control-panel-body').appendChild(sec);
+sec.querySelectorAll('.q-btn').forEach(b=>b.addEventListener('click',()=>{autoQ=false;setQ(b.dataset.q)}));
+setQ(/Mobi|Android/i.test(navigator.userAgent)?'med':'high');
+
+/* ---------- per-frame update (runs just before each render) ---------- */
+const darkF=()=>{const s=state.skyMode,w=state.weatherMode;let d=s==='night'?1:s==='sunset'?.6:0;if(w==='storm')d=Math.max(d,.9);else if(w==='rain')d=Math.max(d,.5);else if(w==='cloudy')d=Math.max(d,.15);return d};
+let ph=0,lastT=state.time,flash=0,nextL=4,frames=0,fpsT=performance.now(),bad=0,born=performance.now();
+const _tmp=V(0,0,0),P1=V(0,0,0),T1=V(0,0,0),UP=V(0,1,0);
+function update(dt){
+ const t=state.time,d=darkF(),on=state.lightsOn;
+ if(state.wellsOn){ph+=dt*2.8;const ang=-ph,a=-.296*Math.sin(ang);
+  crankWheel.rotation.set(PI/2,ang,0);walkingBeamGroup.rotation.z=a;polishedRod.position.y=1+1.35*Math.sin(a);
+  P1.set(-1.05+.4*Math.cos(ang),.85+.4*Math.sin(ang),.52);T1.set(-.05-1.35*Math.cos(a),1.98-1.35*Math.sin(a),.52);
+  _tmp.copy(T1).sub(P1);pitman.position.copy(P1).add(T1).multiplyScalar(.5);pitman.scale.y=_tmp.length();pitman.quaternion.setFromUnitVectors(UP,_tmp.normalize())}
+ pipes.forEach(p=>{const v=p.get();p.t.offset.x-=dt*.9*v;p.m.emissiveIntensity=v>0?1.2+.6*d:0});
+ fans.forEach(f=>f.rotation.y+=dt*(state.steamOn?7:0));
+ leds.forEach((l,i)=>{l.s.material.opacity=on?(.45+.35*d)*(l.red?.65+.35*Math.sin(t*3.5+i):1):0});
+ lamps.forEach(l=>{const k=on?d:0;l.hm.emissiveIntensity=.15+2.2*k;l.gl.material.opacity=.15+.85*k;l.pool.material.opacity=.55*k});
+ heads.forEach(s=>s.material.opacity=.15+.85*d);
+ const fl=state.flareOn;flames.forEach((s,i)=>{s.visible=fl;s.scale.set(s.userData.b[0]*(1+.12*Math.sin(t*20+i*2)),s.userData.b[1]*(1+.1*Math.sin(t*27+i)),1);s.position.x=.05*Math.sin(t*13+i*3)});fGlow.visible=fl;fGlow.material.opacity=.45+.2*Math.sin(t*31);
+ rGlow.forEach((g,i)=>{g.m.material.opacity=state.wellsOn?g.o*(.75+.25*Math.sin(t*(1.6+i*.5)+i)):g.o*.3});
+ cloudSM.color.copy(cloudMat.color);sunG.visible=sunGroup.visible;const s=state.skyMode;sunG.material.color.setHex(s==='night'?0xbcd0ff:s==='sunset'?0xff8a30:0xfff0b0);sunG.scale.setScalar(s==='night'?32:70);
+ if(state.weatherMode==='storm'){nextL-=dt;if(nextL<0){flash=1;nextL=2.5+rnd()*7}}flash*=Math.exp(-9*dt);hemiLight.intensity=.3+flash*2;renderer.toneMappingExposure=1.06+flash*1.4}
+const _r=renderer.render.bind(renderer);
+renderer.render=function(sc,cam){const dt=Math.min(Math.max(state.time-lastT,0),.1);lastT=state.time;try{update(dt)}catch(e){}_r(sc,cam);frames++;const n=performance.now();
+ if(n-fpsT>=1000){const f=frames*1000/(n-fpsT);frames=0;fpsT=n;const el=document.getElementById('fps-readout');if(el)el.textContent=Math.round(f)+' FPS';
+  if(autoQ&&n-born>5000){bad=f<28?bad+1:0;if(bad>=3){const i=QO.indexOf(setQ.cur);if(i<2)setQ(QO[i+1]);bad=0}}}};
+}catch(err){console.error('Visual upgrade module:',err)}})();
+</script>
+</body>
+</html>

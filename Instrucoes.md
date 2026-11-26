@@ -1,0 +1,3 @@
+[22:47, 25/11/2026] Vasco Super Genius: O simulador deve ser capaz de descrever o fluxo de fluidos isso devido à manipulação das propriedades: Viscosidade, Pressão do reservatório, temperatura do reservatório.
+[22:47, 25/11/2026] Vasco Super Genius: Deve conter as informações do reservatório: porosidade, permeabilidade, saturação do óleo, vazão recuperável, quantidade de água produzida (sua composição para a obtenção de minerais críticos)
+[22:47, 25/11/2026] Vasco Super Genius: Calor residual usado para a energia geotérmica (quantidade de energia gerada) e consequente quanto de energia elétrica será gerada apartir da mesma. Sem esquecer a inclusão da parte do Arduino
