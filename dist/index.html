@@ -1,12 +1,16 @@
 <!DOCTYPE html>
 <html lang="pt" class="scroll-smooth">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SIMPET-GEO — Simulador Integrado de Produção Petrolífera, Energia Térmica e Geotermia</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><polygon points='20,3 35,12 35,28 20,37 5,28 5,12' fill='%231E242B' stroke='%23F59E0B' stroke-width='3'/><circle cx='20' cy='20' r='8' fill='%23F59E0B'/></svg>">
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><polygon points='20,3 35,12 35,28 20,37 5,28 5,12' fill='%231E242B' stroke='%23F59E0B' stroke-width='3'/><circle cx='20' cy='20' r='8' fill='%23F59E0B'/></svg>">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
   <script>
     tailwind.config = {
       theme: {
@@ -39,7 +43,9 @@
   </script>
   <style>.blob-bg{filter:blur(40px);opacity:.16;pointer-events:none;z-index:0;background:radial-gradient(circle,#f97316 0%,#ea580c 65%,#f9731600 75%);width:780px;height:780px;position:absolute;top:-120px;right:-80px}.blob-sphere{z-index:10;background:linear-gradient(135deg,#fdba74 0%,#f97316 50%,#c2410c 100%);border-radius:50%;width:140px;height:140px;position:absolute;bottom:-40px;right:15%;box-shadow:0 25px 50px -12px #f9731666}.card-perspective{perspective:1000px}.mockup-laptop{transition:transform .5s cubic-bezier(.16,1,.3,1);transform:rotateY(-12deg)rotateX(8deg)rotate(2deg)}.mockup-laptop:hover{transform:rotateY(-4deg)rotateX(3deg)rotate(0)}</style>
 </head>
-<body class="bg-white text-brand-dark font-sans antialiased selection:bg-brand-orange selection:text-white relative overflow-x-hidden">
+
+<body
+  class="bg-white text-brand-dark font-sans antialiased selection:bg-brand-orange selection:text-white relative overflow-x-hidden">
 
   <!-- FORMA ORGÂNICA EM LARANJA NO CANTO SUPERIOR DIREITO -->
   <div class="blob-bg"></div>
@@ -51,12 +57,14 @@
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-brand-dark flex items-center justify-center shadow-md">
           <svg class="w-6 h-6 text-brand-orange" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
           </svg>
         </div>
         <div>
           <span class="text-xl font-black tracking-tight text-brand-dark">SIMPET-GEO</span>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-orange-light text-brand-orange uppercase ml-1.5 border border-brand-orange/20">Digital Twin 3D</span>
+          <span
+            class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-orange-light text-brand-orange uppercase ml-1.5 border border-brand-orange/20">Digital
+            Twin 3D</span>
         </div>
       </div>
 
@@ -71,9 +79,12 @@
 
       <!-- Botão Destacado -->
       <div class="flex items-center gap-3">
-        <a href="/simulador.html" class="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-brand-orange hover:bg-brand-orange-dark text-white font-bold text-sm shadow-pill-orange transition-all transform hover:scale-[1.02]">
+        <a href="/simulador.html"
+          class="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full bg-brand-orange hover:bg-brand-orange-dark text-white font-bold text-sm shadow-pill-orange transition-all transform hover:scale-[1.02]">
           <span>Executar Simulador</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
         </a>
       </div>
     </div>
@@ -85,32 +96,39 @@
   <section id="hero" class="relative pt-12 pb-24 lg:pt-16 lg:pb-32 overflow-hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
       <div class="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-        
+
         <!-- COLUNA DA ESQUERDA: Tipografia imponente, subtítulo e botão pílula -->
         <div class="lg:col-span-5 space-y-6">
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-sand border border-brand-border text-xs font-bold text-brand-dark">
+          <div
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-sand border border-brand-border text-xs font-bold text-brand-dark">
             <span class="w-2 h-2 rounded-full bg-brand-orange animate-pulse"></span>
             <span>SIMPET-GEO • ISPTEC Angola</span>
           </div>
 
           <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-brand-dark tracking-tight leading-[1.08]">
-            Simulador Integrado de <span class="text-brand-orange">Produção Petrolífera</span>, Energia Térmica e Geotermia.
+            Simulador Integrado de <span class="text-brand-orange">Produção Petrolífera</span>, Energia Térmica e
+            Geotermia.
           </h1>
 
           <p class="text-base sm:text-lg text-brand-muted leading-relaxed font-normal">
-            Simulador termodinâmico para recuperação avançada de petróleo, reaproveitamento geotérmico de calor residual e extração de minerais críticos em salmouras — sincronizado via IoT a uma maquete física com ESP32.
+            Simulador termodinâmico para recuperação avançada de petróleo, reaproveitamento geotérmico de calor residual
+            e extração de minerais críticos em salmouras — sincronizado via IoT a uma maquete física com ESP32.
           </p>
 
           <div class="pt-2 flex flex-col sm:flex-row gap-4">
             <!-- Botão em formato pílula laranja com seta indicativa -->
-            <a href="/simulador.html" class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-brand-orange hover:bg-brand-orange-dark text-white font-extrabold text-base shadow-pill-orange transition-all transform hover:-translate-y-0.5">
+            <a href="/simulador.html"
+              class="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-brand-orange hover:bg-brand-orange-dark text-white font-extrabold text-base shadow-pill-orange transition-all transform hover:-translate-y-0.5">
               <span>Abrir Simulação 3D</span>
               <div class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
               </div>
             </a>
-            
-            <a href="#servicos" class="inline-flex items-center justify-center px-7 py-4 rounded-full bg-brand-sand hover:bg-brand-border text-brand-dark font-bold text-base transition">
+
+            <a href="#servicos"
+              class="inline-flex items-center justify-center px-7 py-4 rounded-full bg-brand-sand hover:bg-brand-border text-brand-dark font-bold text-base transition">
               Ver Arquitetura
             </a>
           </div>
@@ -129,11 +147,13 @@
 
         <!-- COLUNA DA DIREITA: Notebook aberto em perspectiva angular (Mockup 3D) -->
         <div class="lg:col-span-7 relative card-perspective flex items-center justify-center">
-          
+
           <!-- Mockup Laptop -->
-          <div class="mockup-laptop relative w-full max-w-2xl bg-[#0F172A] p-3 rounded-2xl shadow-2xl border-4 border-slate-700/60">
+          <div
+            class="mockup-laptop relative w-full max-w-2xl bg-[#0F172A] p-3 rounded-2xl shadow-2xl border-4 border-slate-700/60">
             <!-- Top bar do Laptop -->
-            <div class="flex items-center justify-between pb-2 px-2 border-b border-slate-800 text-[11px] text-slate-400 font-mono">
+            <div
+              class="flex items-center justify-between pb-2 px-2 border-b border-slate-800 text-[11px] text-slate-400 font-mono">
               <div class="flex gap-1.5">
                 <span class="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
                 <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
@@ -146,7 +166,7 @@
             <!-- Tela do Laptop (Prévia da interface do simulador com estética isométrica moderna) -->
             <div class="relative bg-[#1A202C] rounded-lg overflow-hidden border border-slate-800 p-4 space-y-3">
               <div class="grid grid-cols-12 gap-3">
-                
+
                 <!-- Mini painel esquerdo -->
                 <div class="col-span-4 bg-[#2D3748]/80 p-3 rounded-lg border border-slate-700 text-white space-y-2">
                   <div class="text-[10px] uppercase font-bold text-brand-orange">Parâmetros de Injeção</div>
@@ -161,22 +181,30 @@
                 </div>
 
                 <!-- Visão 3D central isométrica -->
-                <div class="col-span-8 bg-gradient-to-br from-[#1E293B] to-[#0F172A] p-4 rounded-lg border border-slate-700 relative h-48 flex items-center justify-center overflow-hidden">
+                <div
+                  class="col-span-8 bg-gradient-to-br from-[#1E293B] to-[#0F172A] p-4 rounded-lg border border-slate-700 relative h-48 flex items-center justify-center overflow-hidden">
                   <!-- Grade isométrica simulada -->
-                  <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#F97316 1px, transparent 1px); background-size: 16px 16px;"></div>
-                  
+                  <div class="absolute inset-0 opacity-20"
+                    style="background-image: radial-gradient(#F97316 1px, transparent 1px); background-size: 16px 16px;">
+                  </div>
+
                   <!-- Representação geométrica 3D do Cavalo de Pau e Reservatório -->
                   <div class="relative z-10 text-center space-y-2">
-                    <div class="inline-block p-3 rounded-2xl bg-brand-orange/20 border border-brand-orange/40 text-brand-orange shadow-lg shadow-brand-orange/20">
-                      <svg class="w-12 h-12 mx-auto animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                    <div
+                      class="inline-block p-3 rounded-2xl bg-brand-orange/20 border border-brand-orange/40 text-brand-orange shadow-lg shadow-brand-orange/20">
+                      <svg class="w-12 h-12 mx-auto animate-bounce" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                          d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                       </svg>
                     </div>
-                    <div class="text-xs font-mono font-bold text-white tracking-wider">RESERVATÓRIO ATIVO • CAVALO-DE-PAU ON</div>
+                    <div class="text-xs font-mono font-bold text-white tracking-wider">RESERVATÓRIO ATIVO •
+                      CAVALO-DE-PAU ON</div>
                   </div>
 
                   <!-- Badge Flutuante no Mockup -->
-                  <div class="absolute bottom-2 right-2 bg-brand-orange text-white text-[9px] font-mono px-2 py-0.5 rounded font-bold shadow">
+                  <div
+                    class="absolute bottom-2 right-2 bg-brand-orange text-white text-[9px] font-mono px-2 py-0.5 rounded font-bold shadow">
                     ESP32 SYNC: OK
                   </div>
                 </div>
@@ -217,55 +245,73 @@
   <section id="features" class="py-16 bg-brand-card border-y border-brand-border">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid md:grid-cols-3 gap-8">
-        
+
         <!-- Coluna 1 -->
-        <div class="bg-white p-8 rounded-2xl shadow-card-soft border border-brand-border/80 flex flex-col justify-between hover:shadow-card-hover transition-all">
+        <div
+          class="bg-white p-8 rounded-2xl shadow-card-soft border border-brand-border/80 flex flex-col justify-between hover:shadow-card-hover transition-all">
           <div>
-            <div class="w-12 h-12 rounded-xl bg-brand-orange-light text-brand-orange flex items-center justify-center font-black text-lg mb-6 border border-brand-orange/20">
+            <div
+              class="w-12 h-12 rounded-xl bg-brand-orange-light text-brand-orange flex items-center justify-center font-black text-lg mb-6 border border-brand-orange/20">
               01
             </div>
             <h3 class="text-xl font-bold text-brand-dark mb-2">Fluxo Multifásico no Reservatório</h3>
             <p class="text-sm text-brand-muted leading-relaxed">
-              Modelagem física de viscosidade e permeabilidade relativa sob frentes térmicas de injeção de vapor cíclica e combustão in situ.
+              Modelagem física de viscosidade e permeabilidade relativa sob frentes térmicas de injeção de vapor cíclica
+              e combustão in situ.
             </p>
           </div>
-          <div class="mt-6 pt-4 border-t border-brand-border/60 text-xs font-bold text-brand-orange flex items-center gap-1.5">
+          <div
+            class="mt-6 pt-4 border-t border-brand-border/60 text-xs font-bold text-brand-orange flex items-center gap-1.5">
             <span>Ver formulação termodinâmica</span>
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
           </div>
         </div>
 
         <!-- Coluna 2 -->
-        <div class="bg-white p-8 rounded-2xl shadow-card-soft border border-brand-border/80 flex flex-col justify-between hover:shadow-card-hover transition-all">
+        <div
+          class="bg-white p-8 rounded-2xl shadow-card-soft border border-brand-border/80 flex flex-col justify-between hover:shadow-card-hover transition-all">
           <div>
-            <div class="w-12 h-12 rounded-xl bg-brand-orange-light text-brand-orange flex items-center justify-center font-black text-lg mb-6 border border-brand-orange/20">
+            <div
+              class="w-12 h-12 rounded-xl bg-brand-orange-light text-brand-orange flex items-center justify-center font-black text-lg mb-6 border border-brand-orange/20">
               02
             </div>
             <h3 class="text-xl font-bold text-brand-dark mb-2">Ciclo Binário Geotérmico (ORC)</h3>
             <p class="text-sm text-brand-muted leading-relaxed">
-              Conversão de entalpia da água e gases quentes em até 4.82 MW de energia limpa, alimentando a própria infraestrutura do campo.
+              Conversão de entalpia da água e gases quentes em até 4.82 MW de energia limpa, alimentando a própria
+              infraestrutura do campo.
             </p>
           </div>
-          <div class="mt-6 pt-4 border-t border-brand-border/60 text-xs font-bold text-brand-orange flex items-center gap-1.5">
+          <div
+            class="mt-6 pt-4 border-t border-brand-border/60 text-xs font-bold text-brand-orange flex items-center gap-1.5">
             <span>Balanço energético de superfície</span>
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
           </div>
         </div>
 
         <!-- Coluna 3 -->
-        <div class="bg-white p-8 rounded-2xl shadow-card-soft border border-brand-border/80 flex flex-col justify-between hover:shadow-card-hover transition-all">
+        <div
+          class="bg-white p-8 rounded-2xl shadow-card-soft border border-brand-border/80 flex flex-col justify-between hover:shadow-card-hover transition-all">
           <div>
-            <div class="w-12 h-12 rounded-xl bg-brand-orange-light text-brand-orange flex items-center justify-center font-black text-lg mb-6 border border-brand-orange/20">
+            <div
+              class="w-12 h-12 rounded-xl bg-brand-orange-light text-brand-orange flex items-center justify-center font-black text-lg mb-6 border border-brand-orange/20">
               03
             </div>
             <h3 class="text-xl font-bold text-brand-dark mb-2">Gêmeo Físico IoT com ESP32</h3>
             <p class="text-sm text-brand-muted leading-relaxed">
-              Controle bilateral em tempo real: clique no 3D para acionar o motor real do cavalo-de-pau e iluminação perimetral da maquete física.
+              Controle bilateral em tempo real: clique no 3D para acionar o motor real do cavalo-de-pau e iluminação
+              perimetral da maquete física.
             </p>
           </div>
-          <div class="mt-6 pt-4 border-t border-brand-border/60 text-xs font-bold text-brand-orange flex items-center gap-1.5">
-            <span>Topologia de hardware & pinout</span>
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          <div
+            class="mt-6 pt-4 border-t border-brand-border/60 text-xs font-bold text-brand-orange flex items-center gap-1.5">
+            o0o0 <span>Topologia de hardware & pinout</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
           </div>
         </div>
 
@@ -278,20 +324,24 @@
   <!-- ========================================================================= -->
   <section id="servicos" class="py-24 bg-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-      
+
       <!-- Cabeçalho da Seção Modular -->
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-brand-border">
         <div>
-          <span class="text-xs font-mono font-bold uppercase tracking-wider text-brand-orange">Arquitetura de Sistemas</span>
-          <h2 class="text-3xl sm:text-4xl font-black text-brand-dark mt-1">Módulos Operacionais do Campo Petrolífero</h2>
+          <span class="text-xs font-mono font-bold uppercase tracking-wider text-brand-orange">Arquitetura de
+            Sistemas</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-brand-dark mt-1">Módulos Operacionais do Campo Petrolífero
+          </h2>
         </div>
         <p class="text-sm text-brand-muted max-w-md">
-          Cada componente do simulador foi projetado com base em dados empíricos de campos maduros angolanos e normas industriais da API.
+          Cada componente do simulador foi projetado com base em dados empíricos de campos maduros angolanos e normas
+          industriais da API.
         </p>
       </div>
 
       <!-- Banner de Chamada em Destaque (Cartão retangular inteiramente em laranja vibrante) -->
-      <div class="rounded-3xl bg-gradient-to-r from-brand-orange to-brand-orange-dark p-8 sm:p-12 text-white shadow-card-hover relative overflow-hidden">
+      <div
+        class="rounded-3xl bg-gradient-to-r from-brand-orange to-brand-orange-dark p-8 sm:p-12 text-white shadow-card-hover relative overflow-hidden">
         <div class="absolute -right-10 -bottom-10 w-96 h-96 rounded-full bg-white/10 pointer-events-none"></div>
         <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
           <div class="lg:col-span-8 space-y-4">
@@ -302,12 +352,17 @@
               Acesse agora o simulador e comande a maquete didática em tempo real.
             </h3>
             <p class="text-white/90 text-sm sm:text-base max-w-2xl leading-relaxed">
-              O backend serverless na Vercel comunica-se com a base de dados PostgreSQL da Aiven Cloud para coordenar a telemetria SCADA do simulador 3D com os atuadores físicos do ESP32.
+              O backend serverless na Vercel comunica-se com a base de dados PostgreSQL da Aiven Cloud para coordenar a
+              telemetria SCADA do simulador 3D com os atuadores físicos do ESP32.
             </p>
             <div class="pt-2">
-              <a href="/simulador.html" class="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-white text-brand-orange font-black text-sm shadow-lg hover:bg-slate-50 transition transform hover:scale-[1.02]">
+              <a href="/simulador.html"
+                class="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full bg-white text-brand-orange font-black text-sm shadow-lg hover:bg-slate-50 transition transform hover:scale-[1.02]">
                 <span>Carregar Painel de Operações</span>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                    d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
               </a>
             </div>
           </div>
@@ -325,34 +380,48 @@
 
       <!-- Grade de Serviços e Componentes (3 Colunas) -->
       <div class="grid md:grid-cols-3 gap-8">
-        
+
         <div class="p-6 rounded-2xl bg-brand-card border border-brand-border space-y-3">
-          <div class="w-10 h-10 rounded-lg bg-brand-orange/10 text-brand-orange flex items-center justify-center font-bold">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <div
+            class="w-10 h-10 rounded-lg bg-brand-orange/10 text-brand-orange flex items-center justify-center font-bold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
           </div>
           <h4 class="text-lg font-bold text-brand-dark">Tocha (Flare) &amp; Caldeiras</h4>
           <p class="text-xs text-brand-muted leading-relaxed">
-            Controle de queima de gás excedente com radiação térmica dinâmica e caldeiras de geração de vapor com controle fino de pressão.
+            Controle de queima de gás excedente com radiação térmica dinâmica e caldeiras de geração de vapor com
+            controle fino de pressão.
           </p>
         </div>
 
         <div class="p-6 rounded-2xl bg-brand-card border border-brand-border space-y-3">
-          <div class="w-10 h-10 rounded-lg bg-brand-orange/10 text-brand-orange flex items-center justify-center font-bold">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          <div
+            class="w-10 h-10 rounded-lg bg-brand-orange/10 text-brand-orange flex items-center justify-center font-bold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
           </div>
           <h4 class="text-lg font-bold text-brand-dark">Poço Produtor (P-01)</h4>
           <p class="text-xs text-brand-muted leading-relaxed">
-            Unidade de bombeio mecânico com simulação da cinemática de bielas e manivelas, acoplada aos parâmetros de recuperação real.
+            Unidade de bombeio mecânico com simulação da cinemática de bielas e manivelas, acoplada aos parâmetros de
+            recuperação real.
           </p>
         </div>
 
         <div class="p-6 rounded-2xl bg-brand-card border border-brand-border space-y-3">
-          <div class="w-10 h-10 rounded-lg bg-brand-orange/10 text-brand-orange flex items-center justify-center font-bold">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+          <div
+            class="w-10 h-10 rounded-lg bg-brand-orange/10 text-brand-orange flex items-center justify-center font-bold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
+            </svg>
           </div>
           <h4 class="text-lg font-bold text-brand-dark">Minerais Críticos em Salmouras</h4>
           <p class="text-xs text-brand-muted leading-relaxed">
-            Aproveitamento da água de alta salinidade para fracionamento de carbonato de lítio (Li₂CO₃), potássio e minerais estratégicos.
+            Aproveitamento da água de alta salinidade para fracionamento de carbonato de lítio (Li₂CO₃), potássio e
+            minerais estratégicos.
           </p>
         </div>
 
@@ -366,7 +435,7 @@
   <!-- ========================================================================= -->
   <section id="equipa" class="py-20 bg-brand-card border-t border-brand-border">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
+
       <div class="text-center max-w-2xl mx-auto mb-16">
         <span class="text-xs font-mono font-bold uppercase tracking-wider text-brand-orange">Equipa do Projeto</span>
         <h2 class="text-3xl font-black text-brand-dark mt-1">Engenharia, Computação &amp; Inovação</h2>
@@ -376,37 +445,88 @@
       </div>
 
       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-        
-        <div class="bg-white p-7 rounded-2xl shadow-card-soft border border-brand-border text-center flex flex-col items-center">
-          <div class="w-20 h-20 rounded-full bg-brand-orange-light border-2 border-brand-orange text-brand-orange flex items-center justify-center text-2xl font-black mb-4">
-            VS
+
+        <!-- Membro 1: Adão Avelino -->
+        <div
+          class="bg-white p-7 rounded-2xl shadow-card-soft border border-brand-border text-center flex flex-col items-center hover:border-brand-orange transition">
+          <div
+            class="w-20 h-20 rounded-full bg-brand-orange-light border-2 border-brand-orange text-brand-orange flex items-center justify-center text-2xl font-black mb-4">
+            AA
           </div>
-          <h3 class="text-lg font-black text-brand-dark">Vasco Super Genius</h3>
-          <span class="text-xs font-bold text-brand-orange mt-0.5">Engenharia de Petróleo & Reservatórios</span>
+          <h3 class="text-lg font-black text-brand-dark">Adão Avelino</h3>
+          <span class="text-xs font-bold text-brand-orange mt-0.5">Engenharia do Projeto</span>
           <p class="text-xs text-brand-muted mt-3 leading-relaxed">
-            Formulação do fluxo multifásico, cálculo de viscosidade por temperatura e modelagem de calor residual e minerais críticos.
+            Pesquisa, formulação técnica e integração do campo de produção e recuperação avançada de petróleo.
           </p>
         </div>
 
-        <div class="bg-white p-7 rounded-2xl shadow-card-soft border border-brand-border text-center flex flex-col items-center">
-          <div class="w-20 h-20 rounded-full bg-brand-orange-light border-2 border-brand-orange text-brand-orange flex items-center justify-center text-2xl font-black mb-4">
-            HM
+        <!-- Membro 2: Avelino Kaputu -->
+        <div
+          class="bg-white p-7 rounded-2xl shadow-card-soft border border-brand-border text-center flex flex-col items-center hover:border-brand-orange transition">
+          <div
+            class="w-20 h-20 rounded-full bg-brand-orange-light border-2 border-brand-orange text-brand-orange flex items-center justify-center text-2xl font-black mb-4">
+            AK
           </div>
-          <h3 class="text-lg font-black text-brand-dark">Hércules &amp; Equipa</h3>
-          <span class="text-xs font-bold text-brand-orange mt-0.5">Automação IoT & Sistemas Cloud</span>
+          <h3 class="text-lg font-black text-brand-dark">Avelino Kaputu</h3>
+          <span class="text-xs font-bold text-brand-orange mt-0.5">Engenharia do Projeto</span>
           <p class="text-xs text-brand-muted mt-3 leading-relaxed">
-            Desenvolvimento de firmware para ESP32, roteamento serverless Vercel, banco Aiven PostgreSQL e integração hardware-software.
+            Modelagem do reservatório, comportamento de fluxo multifásico e aproveitamento energético sustentável.
           </p>
         </div>
 
-        <div class="bg-white p-7 rounded-2xl shadow-card-soft border border-brand-border text-center flex flex-col items-center sm:col-span-2 lg:col-span-1">
-          <div class="w-20 h-20 rounded-full bg-brand-orange-light border-2 border-brand-orange text-brand-orange flex items-center justify-center text-2xl font-black mb-4">
-            IS
+        <!-- Membro 3: Edson Malengue -->
+        <div
+          class="bg-white p-7 rounded-2xl shadow-card-soft border border-brand-border text-center flex flex-col items-center hover:border-brand-orange transition">
+          <div
+            class="w-20 h-20 rounded-full bg-brand-orange-light border-2 border-brand-orange text-brand-orange flex items-center justify-center text-2xl font-black mb-4">
+            EM
           </div>
-          <h3 class="text-lg font-black text-brand-dark">ISPTEC Tech Lab</h3>
-          <span class="text-xs font-bold text-brand-orange mt-0.5">Computação Gráfica 3D & SCADA</span>
+          <h3 class="text-lg font-black text-brand-dark">Edson Malengue</h3>
+          <span class="text-xs font-bold text-brand-orange mt-0.5">Engenharia do Projeto</span>
           <p class="text-xs text-brand-muted mt-3 leading-relaxed">
-            Renderização WebGL com Three.js, shaders de partículas de vapor, iluminação atmosférica e interface industrial em tempo real.
+            Automação industrial, controle de processos de injeção e balanço de produção na planta simulada.
+          </p>
+        </div>
+
+        <!-- Membro 4: Elizabeth Pérez -->
+        <div
+          class="bg-white p-7 rounded-2xl shadow-card-soft border border-brand-border text-center flex flex-col items-center hover:border-brand-orange transition">
+          <div
+            class="w-20 h-20 rounded-full bg-brand-orange-light border-2 border-brand-orange text-brand-orange flex items-center justify-center text-2xl font-black mb-4">
+            EP
+          </div>
+          <h3 class="text-lg font-black text-brand-dark">Elizabeth Pérez</h3>
+          <span class="text-xs font-bold text-brand-orange mt-0.5">Engenharia do Projeto</span>
+          <p class="text-xs text-brand-muted mt-3 leading-relaxed">
+            Estudos de geologia de reservatórios, recuperação térmica (EOR) e viabilidade de minerais estratégicos.
+          </p>
+        </div>
+
+        <!-- Membro 5: Nerivalda Pereira Inglês -->
+        <div
+          class="bg-white p-7 rounded-2xl shadow-card-soft border border-brand-border text-center flex flex-col items-center hover:border-brand-orange transition">
+          <div
+            class="w-20 h-20 rounded-full bg-brand-orange-light border-2 border-brand-orange text-brand-orange flex items-center justify-center text-2xl font-black mb-4">
+            NI
+          </div>
+          <h3 class="text-lg font-black text-brand-dark">Nerivalda Pereira Inglês</h3>
+          <span class="text-xs font-bold text-brand-orange mt-0.5">Engenharia do Projeto</span>
+          <p class="text-xs text-brand-muted mt-3 leading-relaxed">
+            Análise de dados operacionais, ciclo geotérmico integrado e sustentabilidade ambiental da planta.
+          </p>
+        </div>
+
+        <!-- Membro 6: Yuri Zinga -->
+        <div
+          class="bg-white p-7 rounded-2xl shadow-card-soft border border-brand-border text-center flex flex-col items-center hover:border-brand-orange transition">
+          <div
+            class="w-20 h-20 rounded-full bg-brand-orange-light border-2 border-brand-orange text-brand-orange flex items-center justify-center text-2xl font-black mb-4">
+            YZ
+          </div>
+          <h3 class="text-lg font-black text-brand-dark">Yuri Zinga</h3>
+          <span class="text-xs font-bold text-brand-orange mt-0.5">Engenharia do Projeto</span>
+          <p class="text-xs text-brand-muted mt-3 leading-relaxed">
+            Instrumentação, monitorização telemetrizada e desenvolvimento das rotinas de simulação computacional.
           </p>
         </div>
 
@@ -421,10 +541,12 @@
   <section id="metricas" class="py-12 bg-brand-dark text-white border-t border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
-        
+
         <div class="flex items-center gap-4">
           <div class="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center text-brand-orange shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
           </div>
           <div>
             <div class="text-2xl font-black text-brand-orange">4.82 MW</div>
@@ -434,7 +556,10 @@
 
         <div class="flex items-center gap-4">
           <div class="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center text-emerald-400 shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
           </div>
           <div>
             <div class="text-2xl font-black text-emerald-400">+45%</div>
@@ -444,7 +569,10 @@
 
         <div class="flex items-center gap-4">
           <div class="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center text-sky-400 shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+            </svg>
           </div>
           <div>
             <div class="text-2xl font-black text-sky-400">42.6 kg/h</div>
@@ -454,7 +582,10 @@
 
         <div class="flex items-center gap-4">
           <div class="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center text-amber-400 shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
           </div>
           <div>
             <div class="text-2xl font-black text-amber-400">&lt; 1.5s</div>
@@ -464,7 +595,8 @@
 
       </div>
 
-      <div class="mt-12 pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+      <div
+        class="mt-12 pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
         <div>
           SIMPET-GEO &copy; 2026. Desenvolvido para o avanço da engenharia petrolífera e transição energética em Angola.
         </div>
@@ -477,4 +609,5 @@
   </section>
 
 </body>
+
 </html>
