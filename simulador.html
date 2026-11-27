@@ -681,31 +681,45 @@
               </div>
             </label>
           </div>
-          <div class="flex items-center gap-2">
-            <span class="text-[10px] font-semibold text-slate-500 whitespace-nowrap">Vazão Vapor:</span>
-            <input type="range" id="slider-steam" min="0.4" max="1.6" step="0.1" value="1.0"
-              oninput="updateSystemState()" class="isptec-slider w-full">
+          <div class="grid grid-cols-[1fr_auto] items-center gap-2">
+            <label for="input-steam-rate" class="text-[10px] font-semibold text-slate-500">Vazão Vapor (t/d)</label>
+            <input type="number" id="input-steam-rate" min="0" max="200" step="1" value="100"
+              oninput="updateSystemState()" class="w-24 rounded border border-slate-300 px-2 py-1 text-right text-xs font-mono-tech text-[#1E242B]">
           </div>
         </div>
 
         <!-- Wells & Subsurface Flow -->
-        <div class="bg-white p-2.5 rounded-md border border-slate-200 flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <svg class="w-4 h-4 text-[#1E242B]" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              stroke-width="2.2">
-              <path d="M12 2v20M5 12h14M8 7l4-4 4 4M8 17l4 4 4-4" />
-            </svg>
-            <div>
-              <div class="text-xs font-bold text-[#1E242B]">Bombas dos Poços (I-01 / P-01)</div>
-              <div class="text-[10px] text-slate-500">Bombeio mecânico e fluxo no reservatório</div>
+        <div class="bg-white p-2.5 rounded-md border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-[#1E242B]" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2">
+                <path d="M12 2v20M5 12h14M8 7l4-4 4 4M8 17l4 4 4-4" />
+              </svg>
+              <div>
+                <div class="text-xs font-bold text-[#1E242B]">Bombas dos Poços (I-01 / P-01)</div>
+                <div class="text-[10px] text-slate-500">Bombeio mecânico e fluxo no reservatório</div>
+              </div>
             </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="chk-wells" checked onchange="updateSystemState()" class="sr-only peer">
+              <div
+                class="w-10 h-5 bg-slate-300 rounded-full peer peer-checked:bg-[#F5B800] after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-[#1E242B] after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5">
+              </div>
+            </label>
           </div>
-          <label class="relative inline-flex items-center cursor-pointer">
-            <input type="checkbox" id="chk-wells" checked onchange="updateSystemState()" class="sr-only peer">
-            <div
-              class="w-10 h-5 bg-slate-300 rounded-full peer peer-checked:bg-[#F5B800] after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-[#1E242B] after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5">
-            </div>
-          </label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="text-[10px] font-semibold text-slate-500">
+              Produção (bpd)
+              <input type="number" id="input-production-rate" min="0" max="2400" step="1" value="1200"
+                oninput="updateSystemState()" class="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-right text-xs font-mono-tech text-[#1E242B]">
+            </label>
+            <label class="text-[10px] font-semibold text-slate-500">
+              Tempo de produção (dias)
+              <input type="number" id="input-production-days" min="1" max="365" step="1" value="1"
+                oninput="updateSystemState()" class="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-right text-xs font-mono-tech text-[#1E242B]">
+            </label>
+          </div>
         </div>
 
         <!-- Industrial Safety Lighting & Beacons -->
@@ -807,9 +821,13 @@
             <div class="text-[9px] font-sans font-semibold text-slate-500">Pressão Reservatório</div>
             <div id="tel-pressure" class="text-xs font-bold text-[#1E242B]">152.2 bar</div>
           </div>
+          <div class="bg-[#F4F6F9] p-2 rounded-lg border-l-4 border-l-sky-600 border border-slate-200">
+            <div class="text-[9px] font-sans font-semibold text-slate-500">Injeção de Vapor</div>
+            <div id="tel-steam" class="text-xs font-bold text-[#1E242B]">100 t/d</div>
+          </div>
           <div class="bg-[#F4F6F9] p-2 rounded-lg border-l-4 border-l-[#F5B800] border border-slate-200">
-            <div class="text-[9px] font-sans font-semibold text-slate-500">Temp. Combustão</div>
-            <div id="tel-temp" class="text-xs font-bold text-[#1E242B]">342.4 °C</div>
+            <div class="text-[9px] font-sans font-semibold text-slate-500">Tempo de Produção</div>
+            <div id="tel-production-days" class="text-xs font-bold text-[#1E242B]">1 dia</div>
           </div>
           <div class="bg-[#F4F6F9] p-2 rounded-lg border-l-4 border-l-[#F5B800] border border-slate-200">
             <div class="text-[9px] font-sans font-semibold text-slate-500">Produção de Óleo</div>
@@ -821,7 +839,7 @@
           </div>
           <div class="bg-[#F4F6F9] p-2 rounded-lg border-l-4 border-l-emerald-600 border border-slate-200">
             <div class="text-[9px] font-sans font-semibold text-slate-500">Geração de energia elétrica através da energia geotérmica</div>
-            <div id="tel-geo" class="text-xs font-bold text-[#1E242B]">4.82 MW</div>
+            <div id="tel-geo" class="text-xs font-bold text-[#1E242B]">4.820 MW</div>
           </div>
           <div class="bg-[#F4F6F9] p-2 rounded-lg border-l-4 border-l-amber-600 border border-slate-200">
             <div class="text-[9px] font-sans font-semibold text-slate-500">Minerais Críticos</div>
@@ -1018,7 +1036,10 @@
       flareIntensity: 1.15,
       steamOn: true,
       steamDensity: 1.0,
+      steamRate: 100,
       wellsOn: true,
+      productionRate: 1200,
+      productionDays: 1,
       lightsOn: true,
       operationsOn: true,
       labelsOn: true,
@@ -3251,8 +3272,11 @@
       state.flareOn = true;          // Fogo sempre aceso
       state.flareIntensity = 1.15;   // Intensidade constante estável
       state.steamOn = document.getElementById('chk-steam').checked;
-      state.steamDensity = parseFloat(document.getElementById('slider-steam').value);
+      state.steamRate = readBoundedNumber('input-steam-rate', state.steamRate, 0, 200);
+      state.steamDensity = state.steamRate / 100;
       state.wellsOn = document.getElementById('chk-wells').checked;
+      state.productionRate = readBoundedNumber('input-production-rate', state.productionRate, 0, 2400);
+      state.productionDays = readBoundedNumber('input-production-days', state.productionDays, 1, 365);
       state.lightsOn = document.getElementById('chk-lights').checked;
       state.operationsOn = document.getElementById('chk-operations').checked;
       state.labelsOn = document.getElementById('chk-labels').checked;
@@ -3285,6 +3309,18 @@
       animatedArrows.forEach(a => {
         a.mesh.visible = state.wellsOn;
       });
+    }
+
+    function readBoundedNumber(id, currentValue, min, max) {
+      const input = document.getElementById(id);
+      if (input.value.trim() === '') return currentValue;
+
+      const value = Number(input.value);
+      if (!Number.isFinite(value)) return currentValue;
+
+      const boundedValue = Math.round(Math.min(max, Math.max(min, value)));
+      input.value = boundedValue;
+      return boundedValue;
     }
 
     function toggleControlPanel() {
@@ -3758,22 +3794,21 @@
       telemetryTimer += dt;
       if (telemetryTimer >= 0.75) {
         telemetryTimer = 0;
-        const baseP = state.wellsOn ? 152.2 : 136.5;
-        const baseT = state.steamOn ? (342.4 * state.steamDensity * 0.3 + 240) : 145.0;
-        const baseOil = state.wellsOn ? Math.round(1200 * (state.steamOn ? (0.85 + state.steamDensity * 0.15) : 0.62)) : 0;
-        const baseWater = state.wellsOn ? 180 : 0;
-        const baseGeo = state.steamOn ? 4.82 : 2.15;
-        const baseMin = state.wellsOn ? 42.6 : 11.4;
+        const oilProduction = state.wellsOn ? state.productionRate : 0;
+        const baseP = oilProduction > 0 ? 136.5 + 15.7 * oilProduction / 1200 : 136.5;
+        const baseWater = oilProduction * 0.15;
+        const baseGeo = 4.82 * oilProduction / 1200;
+        const baseMin = 42.6 * oilProduction / 1200;
 
         const pVal = parseFloat((baseP + (Math.random() - 0.5) * 0.8).toFixed(1));
-        const tVal = (baseT + (Math.random() - 0.5) * 1.2).toFixed(1);
-        const oVal = state.wellsOn ? Math.round(baseOil + (Math.random() - 0.5) * 16) : 0;
-        const wVal = state.wellsOn ? Math.round(baseWater + (Math.random() - 0.5) * 6) : 0;
-        const gVal = (baseGeo + (Math.random() - 0.5) * 0.08).toFixed(2);
-        const mVal = (baseMin + (Math.random() - 0.5) * 0.5).toFixed(1);
+        const oVal = oilProduction;
+        const wVal = oilProduction > 0 ? Math.max(0, Math.round(baseWater + (Math.random() - 0.5) * 6)) : 0;
+        const gVal = baseGeo.toFixed(3);
+        const mVal = (oilProduction > 0 ? Math.max(0, baseMin + (Math.random() - 0.5) * 0.5) : 0).toFixed(1);
 
         document.getElementById('tel-pressure').textContent = `${pVal.toFixed(1)} bar`;
-        document.getElementById('tel-temp').textContent = `${tVal} °C`;
+        document.getElementById('tel-steam').textContent = `${state.steamOn ? state.steamRate : 0} t/d`;
+        document.getElementById('tel-production-days').textContent = `${state.productionDays} ${state.productionDays === 1 ? 'dia' : 'dias'}`;
         document.getElementById('tel-oil').textContent = `${oVal} bpd`;
         document.getElementById('tel-water').textContent = `${wVal} bpd`;
         document.getElementById('tel-geo').textContent = `${gVal} MW`;

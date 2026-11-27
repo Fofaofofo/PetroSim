@@ -7,7 +7,8 @@ maquete-eor-esp32/
 │   ├── state.js              # GET  /api/state   -> interface web
 │   ├── command.js            # POST /api/command -> botões (PIN)
 │   └── device.js             # GET  /api/device  -> ESP32 (chave)
-├── public/index.html         # Simulador 3D + painel "Maquete Física • ESP32"
+├── simulador.html            # Simulador 3D e telemetria
+├── public/                   # Recursos estáticos
 ├── firmware/esp32_maquete/
 │   └── esp32_maquete.ino     # Firmware do ESP32
 ├── vercel.json  package.json  .env.example  .gitignore
@@ -17,6 +18,11 @@ maquete-eor-esp32/
 Interface web → `POST /api/command` (PIN) → Redis ← `GET /api/device` (ESP32, a cada 1 s) → GPIOs.
 O ESP32 liga-se à Vercel por HTTPS (não precisa de IP público). Latência típica: ~1–2 s.
 O ESP32 reporta o estado real, e a interface mostra ONLINE/OFFLINE e confirma o estado.
+
+## Controlos de produção no simulador
+Em `simulador.html`, a vazão de vapor é definida numericamente entre 0 e 200 t/d; a produção pode ser ajustada entre 0 e 2.400 bpd. O tempo de produção é ajustável entre 1 e 365 dias e aparece na telemetria.
+
+A energia simulada mantém um valor estável para cada nível de produção e varia proporcionalmente à produção: `4,82 MW × produção (bpd) / 1.200`. Com as bombas dos poços desligadas, a produção e a energia reportadas são zero. Esta relação é uma regra do simulador, não uma previsão física calibrada do campo.
 
 ## Mapa de pinos (ESP32 DevKit V1)
 | GPIO | Função | Ligação |
@@ -35,7 +41,7 @@ Alimente o motor numa fonte própria (5–12 V conforme o motor), ligada ao L298
 Saída do L298N: OUT1/OUT2 → motor (cavalo-de-pau). Todos estes GPIOs são seguros no arranque.
 
 ## Deploy na Vercel
-1. Crie um repositório Git com esta pasta e importe-o na Vercel (Framework: *Other*; sem build). O `public/` é servido como site e `api/` como funções.
+1. Importe o repositório na Vercel; a configuração do projeto executa `npm run build` e publica `dist/`. A pasta `api/` contém as funções serverless.
 2. Em *Storage / Marketplace*, adicione **Upstash Redis** ao projeto (cria `UPSTASH_REDIS_REST_URL` e `..._TOKEN`).
 3. Em *Settings → Environment Variables* defina `CONTROL_PIN` e `DEVICE_KEY` (valores longos e secretos) e faça *Redeploy*.
 4. Abra o site, escreva o PIN no painel "Maquete Física" e use os botões.

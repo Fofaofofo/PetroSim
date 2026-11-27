@@ -56,30 +56,6 @@
       z-index: 0;
     }
 
-    .blob-sphere {
-      position: absolute;
-      bottom: -40px;
-      right: 15%;
-      width: 140px;
-      height: 140px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #FDBA74 0%, #F97316 50%, #C2410C 100%);
-      box-shadow: 0 25px 50px -12px rgba(249, 115, 22, 0.4);
-      z-index: 10;
-    }
-
-    .card-perspective {
-      perspective: 1000px;
-    }
-
-    .mockup-laptop {
-      transform: rotateY(-12deg) rotateX(8deg) rotateZ(2deg);
-      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .mockup-laptop:hover {
-      transform: rotateY(-4deg) rotateX(3deg) rotateZ(0deg);
-    }
   </style>
 </head>
 
@@ -130,7 +106,7 @@
   </header>
 
   <!-- ========================================================================= -->
-  <!-- CAMADA SUPERIOR: HERO ASSIMÉTRICO COM MOCKUP 3D E FORMA ORGÂNICA         -->
+  <!-- CAMADA SUPERIOR: HERO COM CAMPO PETROLÍFERO ONSHORE                     -->
   <!-- ========================================================================= -->
   <section id="hero" class="relative pt-12 pb-24 lg:pt-16 lg:pb-32 overflow-hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
@@ -184,94 +160,24 @@
           </div>
         </div>
 
-        <!-- COLUNA DA DIREITA: Notebook aberto em perspectiva angular (Mockup 3D) -->
-        <div class="lg:col-span-7 relative card-perspective flex items-center justify-center">
-
-          <!-- Mockup Laptop -->
-          <div
-            class="mockup-laptop relative w-full max-w-2xl bg-[#0F172A] p-3 rounded-2xl shadow-2xl border-4 border-slate-700/60">
-            <!-- Top bar do Laptop -->
-            <div
-              class="flex items-center justify-between pb-2 px-2 border-b border-slate-800 text-[11px] text-slate-400 font-mono">
-              <div class="flex gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+        <!-- COLUNA DA DIREITA: Imagem de uma plataforma petrolífera onshore -->
+        <div class="lg:col-span-7 relative">
+          <figure class="relative overflow-hidden rounded-3xl border border-brand-border bg-slate-900 shadow-2xl">
+            <img src="/onshore-platform.svg" alt="Campo petrolífero onshore em Angola, com sonda de perfuração e unidades de produção"
+              class="block w-full aspect-[4/3] object-cover" fetchpriority="high">
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-slate-950/10"></div>
+            <figcaption class="absolute bottom-0 left-0 right-0 flex items-end justify-between gap-4 p-5 sm:p-7 text-white">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-orange-300">Operação onshore</p>
+                <p class="mt-1 text-xl sm:text-2xl font-extrabold">Produção integrada, do poço à energia</p>
               </div>
-              <span class="text-slate-300 font-bold">SIMPET-GEO • Simulador Integrado EOR &amp; Geotermia</span>
-              <span class="text-brand-orange font-bold">120 FPS</span>
-            </div>
-
-            <!-- Tela do Laptop (Prévia da interface do simulador com estética isométrica moderna) -->
-            <div class="relative bg-[#1A202C] rounded-lg overflow-hidden border border-slate-800 p-4 space-y-3">
-              <div class="grid grid-cols-12 gap-3">
-
-                <!-- Mini painel esquerdo -->
-                <div class="col-span-4 bg-[#2D3748]/80 p-3 rounded-lg border border-slate-700 text-white space-y-2">
-                  <div class="text-[10px] uppercase font-bold text-brand-orange">Parâmetros de Injeção</div>
-                  <div class="text-xs font-mono font-bold">Pressão: 152.2 bar</div>
-                  <div class="w-full bg-slate-700 h-1.5 rounded-full overflow-hidden">
-                    <div class="bg-brand-orange h-full w-3/4"></div>
-                  </div>
-                  <div class="text-xs font-mono font-bold pt-1">Temp. Vapor: 342 °C</div>
-                  <div class="w-full bg-slate-700 h-1.5 rounded-full overflow-hidden">
-                    <div class="bg-amber-400 h-full w-4/5"></div>
-                  </div>
-                </div>
-
-                <!-- Visão 3D central isométrica -->
-                <div
-                  class="col-span-8 bg-gradient-to-br from-[#1E293B] to-[#0F172A] p-4 rounded-lg border border-slate-700 relative h-48 flex items-center justify-center overflow-hidden">
-                  <!-- Grade isométrica simulada -->
-                  <div class="absolute inset-0 opacity-20"
-                    style="background-image: radial-gradient(#F97316 1px, transparent 1px); background-size: 16px 16px;">
-                  </div>
-
-                  <!-- Representação geométrica 3D do Cavalo de Pau e Reservatório -->
-                  <div class="relative z-10 text-center space-y-2">
-                    <div
-                      class="inline-block p-3 rounded-2xl bg-brand-orange/20 border border-brand-orange/40 text-brand-orange shadow-lg shadow-brand-orange/20">
-                      <svg class="w-12 h-12 mx-auto animate-bounce" fill="none" stroke="currentColor"
-                        viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                      </svg>
-                    </div>
-                    <div class="text-xs font-mono font-bold text-white tracking-wider">RESERVATÓRIO ATIVO •
-                      CAVALO-DE-PAU ON</div>
-                  </div>
-
-                  <!-- Badge Flutuante no Mockup -->
-                  <div
-                    class="absolute bottom-2 right-2 bg-brand-orange text-white text-[9px] font-mono px-2 py-0.5 rounded font-bold shadow">
-                    ESP32 SYNC: OK
-                  </div>
-                </div>
-              </div>
-
-              <!-- Faixa inferior do mockup com mini KPIs -->
-              <div class="grid grid-cols-4 gap-2 pt-1 font-mono text-center">
-                <div class="bg-[#2D3748]/50 p-1.5 rounded border border-slate-700 text-[10px] text-white">
-                  <span class="text-slate-400 block text-[8px]">ÓLEO</span> 1.200 bpd
-                </div>
-                <div class="bg-[#2D3748]/50 p-1.5 rounded border border-slate-700 text-[10px] text-brand-orange">
-                  <span class="text-slate-400 block text-[8px]">GEOTERMIA</span> 4.82 MW
-                </div>
-                <div class="bg-[#2D3748]/50 p-1.5 rounded border border-slate-700 text-[10px] text-sky-400">
-                  <span class="text-slate-400 block text-[8px]">ÁGUA PROD.</span> 180 bpd
-                </div>
-                <div class="bg-[#2D3748]/50 p-1.5 rounded border border-slate-700 text-[10px] text-amber-400">
-                  <span class="text-slate-400 block text-[8px]">LÍTIO / SAIS</span> 42.6 kg/h
-                </div>
-              </div>
-            </div>
-
-            <!-- Base do Laptop -->
-            <div class="h-4 bg-slate-800 rounded-b-xl mt-1 border-t border-slate-700"></div>
-          </div>
-
-          <!-- Esfera 3D Laranja Posicionada no Canto Inferior Direito -->
-          <div class="blob-sphere"></div>
+              <span class="hidden sm:inline-flex items-center gap-2 rounded-full border border-white/25 bg-slate-950/45 px-3 py-2 text-xs font-bold backdrop-blur">
+                <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                Angola
+              </span>
+            </figcaption>
+          </figure>
+          <div class="pointer-events-none absolute -bottom-5 -right-4 -z-10 h-40 w-40 rounded-full bg-brand-orange/70 blur-3xl"></div>
         </div>
 
       </div>
